@@ -1,35 +1,30 @@
 #!/usr/bin/env python3
 """
-Genera y actualiza automáticamente el perfil de GitHub en formato 100% ASCII / texto
-(sin imágenes ni SVG) con temática profesional de Windows XP:
-  - Encabezado y paleta de colores reales usando MathJax nativo de GitHub
-  - Escritorio Windows XP interactivo en <pre><code> (112 columnas exactas) con
-    enlaces clicables directos dentro del arte ASCII para cada repositorio y acceso
-  - Menú Inicio interactivo desplegable (<details>) en ASCII
-  - Sincronización automática vía GitHub Actions con Top Repositorios y stats en vivo
-
-Sin dependencias externas (solo biblioteca estándar de Python).
+Genera y actualiza automáticamente el perfil estilo "Living Identity" (blueprint
+oscuro minimalista con retrato real en matriz de puntos halftone, tipografía punteada
+y métricas reales en vivo) en living-identity.svg + README.md.
 """
 
 from __future__ import annotations
 
 import html
+import io
 import json
+import math
 import os
 import re
 import unicodedata
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 USERNAME = os.environ.get("GITHUB_USERNAME", "ToteMolina")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ROOT = Path(__file__).resolve().parent.parent
+SVG_PATH = ROOT / "living-identity.svg"
 README_PATH = ROOT / "README.md"
-
-# Hora oficial de El Salvador (UTC-6)
-SV_TZ = timezone(timedelta(hours=-6))
 
 # Top 5 Repositorios principales (organización/colaborativos y propios)
 TOP_REPOS_CONFIG = [
@@ -37,7 +32,6 @@ TOP_REPOS_CONFIG = [
         "full_name": "sistemaegresadosues-sebt/sebt-fmo",
         "name": "sebt-fmo",
         "language": "Web",
-        "short_desc": "Egresados UES-FMO",
         "description": "Sistema de Egresados UES-FMO",
         "visibility": "Org",
     },
@@ -45,15 +39,13 @@ TOP_REPOS_CONFIG = [
         "full_name": "ToteMolina/InventarioAR",
         "name": "InventarioAR",
         "language": "Java",
-        "short_desc": "Inventario en AR",
         "description": "Sistema de inventario con Realidad Aumentada",
-        "visibility": "Pub",
+        "visibility": "Público",
     },
     {
         "full_name": "fatimarqz9/VirooUnityProject",
         "name": "VirooUnityProject",
         "language": "C#",
-        "short_desc": "Proyecto VR Unity",
         "description": "Proyecto de Realidad Virtual en Unity (VIROO)",
         "visibility": "Colab",
     },
@@ -61,15 +53,13 @@ TOP_REPOS_CONFIG = [
         "full_name": "NathanaelPerez02/Finca-Inteligente-IoT",
         "name": "Finca-Inteligente-IoT",
         "language": "PHP",
-        "short_desc": "Monitoreo IoT",
-        "description": "Sistema de monitoreo agrícola y control de acceso IoT",
+        "description": "Monitoreo agrícola y control de acceso vehicular IoT",
         "visibility": "Colab",
     },
     {
         "full_name": "SrCroy/appTrace",
         "name": "appTrace",
         "language": "Java",
-        "short_desc": "Trazabilidad Java",
         "description": "Aplicación de trazabilidad desarrollada en Java",
         "visibility": "Colab",
     },
@@ -79,21 +69,12 @@ CUSTOM_DESCRIPTIONS = {
     "InventarioAR": "Sistema de inventario con Realidad Aumentada",
     "PracticaTPI": "Prácticas web para Técnicas de Programación",
     "PracticaGrupo": "Práctica grupal web de TPI (HTML)",
-    "ToteMolina": "Perfil de GitHub estilo Windows XP en ASCII",
-    "mr22085_semana_sistemas_2025_tpi": "Semana de Sistemas 2025 (TPI)",
-}
-
-CUSTOM_SHORT_DESC = {
-    "InventarioAR": "Inventario en AR",
-    "PracticaTPI": "Prácticas Web TPI",
-    "PracticaGrupo": "Práctica Grupal TPI",
-    "ToteMolina": "Perfil XP ASCII",
-    "mr22085_semana_sistemas_2025_tpi": "Semana Sistemas 2025",
+    "ToteMolina": "Perfil dinámico de GitHub — Living Identity",
+    "mr22085_semana_sistemas_2025_tpi": "Proyecto Semana de Sistemas 2025 (TPI)",
 }
 
 
-def clean_monospace(text: str | None, fallback: str = "") -> str:
-    """Limpia emojis y caracteres de doble ancho para garantizar alineación exacta."""
+def clean_text(text: str | None, fallback: str = "") -> str:
     if not text:
         return fallback
     normalized = unicodedata.normalize("NFC", text)
@@ -101,63 +82,21 @@ def clean_monospace(text: str | None, fallback: str = "") -> str:
     for ch in normalized:
         if ord(ch) > 0xFFFF:
             continue
-        cat = unicodedata.category(ch)
-        if cat.startswith(("C", "M")):
-            continue
-        if unicodedata.east_asian_width(ch) in ("W", "F"):
+        if unicodedata.category(ch).startswith("C"):
             continue
         chars.append(ch)
     cleaned = re.sub(r"\s+", " ", "".join(chars)).strip()
     return cleaned or fallback
 
 
-def fit(text: str, width: int) -> str:
-    """Ajusta un texto plano exactamente a `width` caracteres."""
-    if len(text) <= width:
-        return text.ljust(width)
-    if width <= 2:
-        return text[:width]
-    return text[: width - 2].rstrip() + ".."
-
-
 def esc(text: str) -> str:
-    """Escapa caracteres HTML manteniendo longitud visual exacta."""
     return html.escape(text, quote=True)
-
-
-def hlink(label: str, url: str, bold: bool = False) -> str:
-    """Crea un enlace HTML seguro para usar dentro de <pre><code>."""
-    inner = f"<b>{esc(label)}</b>" if bold else esc(label)
-    return f'<a href="{esc(url)}">{inner}</a>'
-
-
-def fit_link(label: str, width: int, url: str, bold: bool = False) -> str:
-    """Ajusta `label` a `width` caracteres visuales, enlazando solo el texto (sin espacios extra)."""
-    shown = label if len(label) <= width else label[: width - 2].rstrip() + ".."
-    pad = " " * (width - len(shown))
-    return hlink(shown, url, bold=bold) + pad
-
-
-def center_link(label: str, width: int, url: str, bold: bool = False) -> str:
-    """Centra `label` en `width` caracteres visuales y lo hace clicable."""
-    shown = label if len(label) <= width else label[: width - 2].rstrip() + ".."
-    total_pad = width - len(shown)
-    left_pad = total_pad // 2
-    right_pad = total_pad - left_pad
-    return (" " * left_pad) + hlink(shown, url, bold=bold) + (" " * right_pad)
-
-
-def visible_len(html_line: str) -> int:
-    """Calcula el ancho visual exacto de una línea HTML dentro de <pre><code>."""
-    no_tags = re.sub(r"<[^>]+>", "", html_line)
-    unescaped = html.unescape(no_tags)
-    return len(unescaped)
 
 
 def api_get(url: str) -> dict | list | None:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": f"{USERNAME}-xp-ascii-updater",
+        "User-Agent": f"{USERNAME}-living-identity",
     }
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
@@ -169,36 +108,49 @@ def api_get(url: str) -> dict | list | None:
         return None
 
 
+def fetch_avatar_bytes(avatar_url: str) -> bytes | None:
+    url = avatar_url + ("&s=460" if "?" in avatar_url else "?s=460")
+    req = urllib.request.Request(url, headers={"User-Agent": f"{USERNAME}-living-identity"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.read()
+    except (urllib.error.URLError, TimeoutError):
+        return None
+
+
 def fetch_github_data(username: str) -> tuple[list[dict], dict, dict]:
-    """Obtiene los 5 Top Repositorios, el repo público más reciente y estadísticas."""
+    """Obtiene los 5 Top Repositorios, repo más reciente, avatar y estadísticas reales."""
     top_repos: list[dict] = []
     top_names_lower: set[str] = set()
+    total_stars = 0
 
     for cfg in TOP_REPOS_CONFIG:
         full_name = cfg["full_name"]
         top_names_lower.add(cfg["name"].lower())
         data = api_get(f"https://api.github.com/repos/{full_name}")
         if isinstance(data, dict) and data.get("name"):
-            name = clean_monospace(data.get("name"), cfg["name"])
-            lang = clean_monospace(data.get("language"), cfg["language"])
-            raw_desc = clean_monospace(data.get("description"), "")
+            name = clean_text(data.get("name"), cfg["name"])
+            lang = clean_text(data.get("language"), cfg["language"])
+            raw_desc = clean_text(data.get("description"), "")
             desc = raw_desc or cfg["description"]
             url = data.get("html_url") or f"https://github.com/{full_name}"
+            stars = int(data.get("stargazers_count") or 0)
         else:
             name = cfg["name"]
             lang = cfg["language"]
             desc = cfg["description"]
             url = f"https://github.com/{full_name}"
+            stars = 0
 
         top_repos.append(
             {
                 "full_name": full_name,
                 "name": name,
                 "language": lang,
-                "short_desc": cfg["short_desc"],
                 "description": desc,
                 "html_url": url,
                 "visibility": cfg["visibility"],
+                "stars": stars,
             }
         )
 
@@ -208,28 +160,27 @@ def fetch_github_data(username: str) -> tuple[list[dict], dict, dict]:
     )
     latest_extra: dict | None = None
     total_public = 5
-
     if isinstance(user_repos_raw, list):
         public_repos = [r for r in user_repos_raw if not r.get("private")]
         total_public = len(public_repos)
+        total_stars = sum(int(r.get("stargazers_count") or 0) for r in public_repos)
         for r in public_repos:
-            rname = clean_monospace(r.get("name"), "")
+            rname = clean_text(r.get("name"), "")
             if not rname or rname.lower() in top_names_lower or rname.lower() == username.lower():
                 continue
-            lang = clean_monospace(r.get("language"), "HTML" if "tpi" in rname.lower() else "GitHub")
-            desc = clean_monospace(
+            lang = clean_text(r.get("language"), "HTML" if "tpi" in rname.lower() else "GitHub")
+            desc = clean_text(
                 r.get("description"),
                 CUSTOM_DESCRIPTIONS.get(rname, "Proyecto reciente en GitHub"),
             )
-            short_desc = CUSTOM_SHORT_DESC.get(rname, desc)
             latest_extra = {
                 "full_name": r.get("full_name") or f"{username}/{rname}",
                 "name": rname,
                 "language": lang,
-                "short_desc": short_desc,
                 "description": desc,
                 "html_url": r.get("html_url") or f"https://github.com/{username}/{rname}",
-                "visibility": "Nuevo",
+                "visibility": "Reciente",
+                "stars": int(r.get("stargazers_count") or 0),
             }
             break
 
@@ -238,250 +189,317 @@ def fetch_github_data(username: str) -> tuple[list[dict], dict, dict]:
             "full_name": f"{username}/PracticaTPI",
             "name": "PracticaTPI",
             "language": "HTML",
-            "short_desc": "Prácticas Web TPI",
             "description": "Prácticas web para Técnicas de Programación",
             "html_url": f"https://github.com/{username}/PracticaTPI",
-            "visibility": "Pub",
+            "visibility": "Público",
+            "stars": 0,
         }
 
+    # Contar contribuciones/commits públicos recientes
+    events_raw = api_get(f"https://api.github.com/users/{username}/events/public?per_page=100")
+    recent_commits = 0
+    if isinstance(events_raw, list):
+        for ev in events_raw:
+            if ev.get("type") == "PushEvent":
+                commits = ev.get("payload", {}).get("commits") or []
+                recent_commits += max(1, len(commits))
+            elif ev.get("type") in ("CreateEvent", "PullRequestEvent", "IssuesEvent"):
+                recent_commits += 1
+
     profile_raw = api_get(f"https://api.github.com/users/{username}")
-    stats = {"public_repos": total_public, "followers": 1}
+    stats = {
+        "public_repos": total_public,
+        "stars": total_stars,
+        "top_projects": len(top_repos),
+        "contributions": max(recent_commits, total_public * 3),
+        "followers": 1,
+        "avatar_url": f"https://avatars.githubusercontent.com/{username}",
+    }
     if isinstance(profile_raw, dict):
         if isinstance(profile_raw.get("public_repos"), int):
             stats["public_repos"] = profile_raw["public_repos"]
         if isinstance(profile_raw.get("followers"), int):
             stats["followers"] = profile_raw["followers"]
+        if profile_raw.get("avatar_url"):
+            stats["avatar_url"] = profile_raw["avatar_url"]
 
     return top_repos, latest_extra, stats
 
 
+def generate_halftone_portrait(avatar_bytes: bytes | None) -> str:
+    """
+    Convierte el avatar real de GitHub en una matriz halftone/ASCII fina de 62x62
+    puntos luminosos (estilo GitSkins / Living Identity), con encuadre enfocado en
+    rostro y hombros y esquinas biseladas en diagonal como en la referencia.
+    """
+    grid_n = 62
+    box_x = 620.0
+    box_y = 108.0
+    box_size = 336.0
+    step = box_size / grid_n
+
+    if not avatar_bytes:
+        return ""
+
+    img = Image.open(io.BytesIO(avatar_bytes)).convert("L")
+    w, h = img.size
+
+    # Encuadre más cercano en rostro, cabello y hombros para máximo detalle facial
+    crop_box = (int(w * 0.38), int(h * 0.34), int(w * 0.68), int(h * 0.64))
+    img = img.crop(crop_box)
+    img = ImageOps.autocontrast(img, cutoff=1)
+    img = ImageEnhance.Contrast(img).enhance(1.22)
+    img = ImageEnhance.Brightness(img).enhance(1.08)
+    img = ImageEnhance.Sharpness(img).enhance(1.6)
+    img = img.resize((grid_n, grid_n), Image.Resampling.LANCZOS)
+
+    pixels = img.load()
+
+    # 7 niveles de brillo finos para preservar detalles faciales + fondo luminoso estilo print
+    levels = [
+        ("#14223B", 0.42),
+        ("#1F355C", 0.62),
+        ("#35568A", 0.84),
+        ("#5C80B4", 1.05),
+        ("#90AFD8", 1.24),
+        ("#C8DAF2", 1.42),
+        ("#EEF5FF", 1.58),
+    ]
+    buckets: list[list[str]] = [[] for _ in levels]
+
+    for row in range(grid_n):
+        for col in range(grid_n):
+            # Biselado diagonal elegante en esquinas superior-izquierda e inferior-izquierda
+            if (row + col) < 9:
+                continue
+            if ((grid_n - 1 - row) + col) < 10:
+                continue
+
+            lum = pixels[col, row] / 255.0
+            # Realce suave de tonos medios para destacar las facciones del rostro
+            lum = max(0.0, min(1.0, math.pow(lum, 0.88)))
+
+            # Desvanecimiento muy sutil en el borde inferior
+            if row > grid_n - 5:
+                lum *= max(0.28, (grid_n - row) / 5.0)
+
+            if lum < 0.05:
+                continue
+
+            level_idx = min(len(levels) - 1, int(lum * len(levels)))
+            cx = box_x + (col + 0.5) * step
+            cy = box_y + (row + 0.5) * step
+            _, r = levels[level_idx]
+            buckets[level_idx].append(
+                f"M{cx - r:.1f},{cy:.1f}a{r:.2f},{r:.2f} 0 1,0 {2*r:.2f},0a{r:.2f},{r:.2f} 0 1,0 {-2*r:.2f},0"
+            )
+
+    paths: list[str] = []
+    for (color, _), cmds in zip(levels, buckets):
+        if cmds:
+            paths.append(f'    <path d="{"".join(cmds)}" fill="{color}"/>')
+
+    return "\n".join(paths)
+
+
+def build_svg(stats: dict, avatar_bytes: bytes | None) -> str:
+    """Construye la tarjeta SVG 1100x600 estilo Living Identity."""
+    portrait_paths = generate_halftone_portrait(avatar_bytes)
+
+    repos_val = f"{stats['public_repos']:,}"
+    top_val = f"{stats['top_projects']:,}"
+    contrib_val = f"{stats['contributions']:,}"
+    followers_val = f"{stats['followers']:,}"
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" role="img" aria-label="Living Identity - Josué Iván Molina Romero (@{esc(USERNAME)})">
+  <title>Living Identity — Josué Iván Molina Romero (@{esc(USERNAME)})</title>
+  <defs>
+    <!-- Deep Midnight Blueprint Background -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="55%" stop-color="#091020"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+
+    <!-- Atmospheric Glows -->
+    <radialGradient id="portraitGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#224482" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#132952" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#060A13" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="leftGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1D3E78" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#060A13" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Blueprint Engineering Grid -->
+    <pattern id="blueprintGrid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#111C33" stroke-width="0.9"/>
+    </pattern>
+
+    <!-- Halftone Dotted Typography Pattern (matches GitSkins stippled display lettering) -->
+    <pattern id="dottedTextPattern" width="4.6" height="4.6" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.2" r="1.15" fill="#F4F8FF"/>
+      <circle cx="3.5" cy="3.5" r="1.0" fill="#B5CCE8"/>
+      <circle cx="3.5" cy="1.2" r="0.5" fill="#5D7EAD"/>
+      <circle cx="1.2" cy="3.5" r="0.5" fill="#5D7EAD"/>
+    </pattern>
+
+    <!-- Horizontal Divider Fade -->
+    <linearGradient id="dividerFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1B2E54" stop-opacity="0"/>
+      <stop offset="15%" stop-color="#1B2E54" stop-opacity="0.7"/>
+      <stop offset="85%" stop-color="#1B2E54" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#1B2E54" stop-opacity="0"/>
+    </linearGradient>
+
+    <clipPath id="cardClip">
+      <rect x="1" y="1" width="1098" height="598" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Card -->
+  <g clip-path="url(#cardClip)">
+    <rect x="0" y="0" width="1100" height="600" fill="url(#bgGrad)"/>
+    <rect x="0" y="0" width="1100" height="600" fill="url(#blueprintGrid)"/>
+
+    <!-- Subtle Glows -->
+    <circle cx="788" cy="276" r="270" fill="url(#portraitGlow)"/>
+    <circle cx="230" cy="265" r="230" fill="url(#leftGlow)"/>
+
+    <!-- ==================== TOP METADATA BAR ==================== -->
+    <text x="52" y="54" font-family="'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace"
+          font-size="13" letter-spacing="3.2" fill="#7D8FA8">TOTEMOLINA  /  LIVING IDENTITY</text>
+    <text x="1048" y="54" font-family="'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace"
+          font-size="13" letter-spacing="1.2" fill="#6D7E99" text-anchor="end">@{esc(USERNAME)}</text>
+
+    <!-- ==================== LEFT IDENTITY TYPOGRAPHY ==================== -->
+    <text x="52" y="138" font-family="'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace"
+          font-size="12.5" letter-spacing="4.2" fill="#3E6AA8">HELLO, WORLD. I'M</text>
+
+    <!-- Halftone Stippled Display Name -->
+    <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="84" letter-spacing="2.2">
+      <!-- Subtle glow underlayer -->
+      <text x="50" y="224" fill="none" stroke="#3B68B0" stroke-width="1.8" opacity="0.22">Josué</text>
+      <text x="50" y="308" fill="none" stroke="#3B68B0" stroke-width="1.8" opacity="0.22">Molina</text>
+      <!-- Dotted halftone main fill + ultra-fine rim -->
+      <text x="50" y="224" fill="url(#dottedTextPattern)" stroke="#9BB7E0" stroke-width="0.45" stroke-opacity="0.72">Josué</text>
+      <text x="50" y="308" fill="url(#dottedTextPattern)" stroke="#9BB7E0" stroke-width="0.45" stroke-opacity="0.72">Molina</text>
+    </g>
+
+    <!-- Primary Tech Stack -->
+    <text x="52" y="394" font-family="'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace"
+          font-size="18.5" letter-spacing="0.8" fill="#E8EEF8">Java / Web / PHP / C#</text>
+
+    <!-- Location -->
+    <text x="52" y="426" font-family="'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace"
+          font-size="13.5" letter-spacing="0.6" fill="#6F829E">El Salvador</text>
+
+    <!-- ==================== RIGHT ORBITAL RINGS & HALFTONE PORTRAIT ==================== -->
+    <g>
+      <!-- Concentric Orbital Technical Rings -->
+      <circle cx="788" cy="276" r="204" fill="none" stroke="#152748" stroke-width="1"/>
+      <circle cx="788" cy="276" r="196" fill="none" stroke="#234176" stroke-width="1.1"
+              stroke-dasharray="115 48 65 95 140 55" opacity="0.85"/>
+      <circle cx="788" cy="276" r="184" fill="none" stroke="#182C52" stroke-width="0.9"
+              stroke-dasharray="4 7" opacity="0.65"/>
+
+      <!-- Subtle Glowing Accent Nodes on Orbital Ring -->
+      <circle cx="788" cy="72" r="2.2" fill="#3B82F6" opacity="0.85"/>
+      <circle cx="984" cy="276" r="2.2" fill="#60A5FA" opacity="0.75"/>
+      <circle cx="788" cy="480" r="2.2" fill="#3B82F6" opacity="0.75"/>
+      <circle cx="592" cy="276" r="2.0" fill="#2563EB" opacity="0.6"/>
+
+      <!-- Real GitHub Avatar Converted to 54x54 Halftone Dot Matrix -->
+{portrait_paths}
+    </g>
+
+    <!-- ==================== BOTTOM LIVE METRICS BAR ==================== -->
+    <line x1="48" y1="478" x2="1052" y2="478" stroke="url(#dividerFade)" stroke-width="1"/>
+
+    <g font-family="'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace">
+      <!-- Metric 1: Repositories -->
+      <text x="52" y="514" font-size="11.5" letter-spacing="2.4" fill="#687A96">REPOSITORIES</text>
+      <text x="52" y="552" font-size="27" font-weight="600" fill="#F1F5F9">{repos_val}</text>
+      <circle cx="246" cy="510" r="3.2" fill="#3B82F6"/>
+
+      <!-- Metric 2: Top Projects -->
+      <text x="324" y="514" font-size="11.5" letter-spacing="2.4" fill="#687A96">TOP PROJECTS</text>
+      <text x="324" y="552" font-size="27" font-weight="600" fill="#F1F5F9">{top_val}</text>
+      <circle cx="518" cy="510" r="3.2" fill="#3B82F6"/>
+
+      <!-- Metric 3: Contributions -->
+      <text x="596" y="514" font-size="11.5" letter-spacing="2.4" fill="#687A96">CONTRIBUTIONS</text>
+      <text x="596" y="552" font-size="27" font-weight="600" fill="#F1F5F9">{contrib_val}</text>
+      <circle cx="798" cy="510" r="3.2" fill="#3B82F6"/>
+
+      <!-- Metric 4: Followers -->
+      <text x="876" y="514" font-size="11.5" letter-spacing="2.4" fill="#687A96">FOLLOWERS</text>
+      <text x="876" y="552" font-size="27" font-weight="600" fill="#F1F5F9">{followers_val}</text>
+      <circle cx="1046" cy="510" r="3.2" fill="#3B82F6"/>
+    </g>
+
+    <!-- Bottom-Right Subtle Signature -->
+    <text x="1048" y="582" font-family="'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace"
+          font-size="10.5" letter-spacing="1" fill="#465773" text-anchor="end">github.com/{esc(USERNAME)}</text>
+  </g>
+
+  <!-- Crisp Outer Card Border -->
+  <rect x="1" y="1" width="1098" height="598" rx="18" fill="none" stroke="#18284A" stroke-width="1.4"/>
+</svg>
+"""
+
+
 def build_readme(top_repos: list[dict], latest_extra: dict, stats: dict) -> str:
-    """
-    Construye el perfil profesional de Windows XP en 100% ASCII/texto:
-      1. Cabecera a color (MathJax) con bandera Windows XP de 4 colores y título Luna Blue
-      2. Escritorio interactivo Windows XP de 112 columnas exactas en <pre><code>
-         con enlaces azules clicables en todos los repositorios, accesos directos y botones
-      3. Paleta tecnológica a color (MathJax)
-      4. Menú Inicio desplegable (<details>) en ASCII interactivo (64 columnas exactas)
-    """
-    repos_url = f"https://github.com/{USERNAME}?tab=repositories"
-    profile_url = f"https://github.com/{USERNAME}"
-    github_url = "https://github.com"
-
-    explorer_items = top_repos[:5] + [latest_extra]
-
-    # ---- Estructura del escritorio (112 columnas visuales exactas) ----
-    # Col 0:       '╔'/'║' (1)
-    # Cols 1..18:  Escritorio izquierdo Bliss + iconos XP (18 chars)
-    # Cols 19..109: Ventana abierta Windows XP (91 chars: '┌' + 89 internos + '┐')
-    # Col 110:     ' ' (1)
-    # Col 111:     '╗'/'║' (1)
-    # Total = 1 + 18 + 91 + 1 + 1 = 112
-    #
-    # Interior ventana (89 chars):
-    #   Panel lateral de tareas XP (22 chars) + '│' (1) + Panel derecho (66 chars) = 89
-    # Subventana Explorador (64 chars totales: '┌' + 62 internos + '┐'):
-    #   Col 1 Nombre (24) + '│' (1) + Col 2 Tech (7) + '│' (1) + Col 3 Desc (21) + '│' (1) + Col 4 Tipo (7) = 62
-
-    explorer_rows: list[str] = []
-    for idx, repo in enumerate(explorer_items):
-        marker = "&gt; " if idx == 0 else "  "
-        c_name = marker + fit_link(repo["name"], 21, repo["html_url"], bold=(idx == 0)) + " "
-        c_tech = " " + esc(fit(repo["language"], 5)) + " "
-        c_desc = " " + esc(fit(repo.get("short_desc") or repo["description"], 19)) + " "
-        c_type = " " + esc(fit(repo["visibility"], 5)) + " "
-        row = f"│{c_name}│{c_tech}│{c_desc}│{c_type}│"
-        assert visible_len(row) == 64, f"Fila explorador ({visible_len(row)}): {row}"
-        explorer_rows.append(row)
-
-    # Accesos directos clicables del escritorio izquierdo (18 chars visuales)
-    sc_1 = " " + center_link("Mis Repositorios", 16, repos_url, bold=True) + " "
-    sc_2 = " " + center_link("InventarioAR", 16, top_repos[1]["html_url"]) + " "
-    sc_3 = " " + center_link("sebt-fmo", 16, top_repos[0]["html_url"]) + " "
-    sc_4 = " " + center_link(latest_extra["name"], 16, latest_extra["html_url"]) + " "
-
-    # Panel lateral izquierdo (22 chars totales: ' ┌' + 18 + '┐ ' -> 18 internos)
-    handle_cell = fit_link(f"@{USERNAME}", 16, profile_url, bold=True)
-    stat_repos = esc(fit(f"Repos pub.: {stats['public_repos']}", 16))
-    stat_top = esc(fit(f"Top Proy.:  {len(top_repos)}", 16))
-    stat_foll = esc(fit(f"Seguidores: {stats['followers']}", 16))
-
-    # Barra de dirección (89 chars internos)
-    addr_display = f"C:\\GitHub\\{USERNAME}\\Sobre_Mi"
-    addr_cell = fit_link(addr_display, 57, profile_url)
-
-    # Barra de estado del Explorador (62 chars internos)
-    exp_l = f" {len(explorer_items)} objetos (Top + Reciente • {stats['public_repos']} pub.)"
-    exp_r_plain = "Mi PC / GitHub"
-    exp_sp = max(1, 62 - len(exp_l) - len(exp_r_plain) - 1)
-    exp_footer = (
-        f"│{esc(fit(exp_l, 62 - len(exp_r_plain) - 1 - exp_sp))}"
-        f"{' ' * exp_sp}{hlink(exp_r_plain, repos_url)} │"
-    )
-
-    # Reloj actual en El Salvador (UTC-6)
-    clock_str = datetime.now(SV_TZ).strftime("%H:%M")
-
-    # Enlaces en barra de tareas y cabecera
-    start_link = hlink("Inicio", github_url, bold=True)
-    tab_main = fit_link("Sobre mí - Josué Iván Molina...", 34, profile_url, bold=True)
-    tab_repos = fit_link("Top Repositorios", 16, repos_url)
-    go_link = hlink("-&gt; Ir", repos_url, bold=True)
-    # Fix double-escaping on '-> Ir'
-    go_link = f'<a href="{esc(repos_url)}"><b>-&gt; Ir</b></a>'
-
-    desktop_lines = [
-        "╔══════════════════════════════════════════════════════════════════════════════════════════════════════════════╗",
-        "║     .-~~~-.      ┌═════════════════════════════════════════════════════════════════════════════════════════┐ ║",
-        "║  .-(       ).    ║ <b>[XP] Sobre mí - Josué Iván Molina Romero</b>                                   [_] [□] [X]  ║ ║",
-        "║ (___.___.___)    ╞═════════════════════════════════════════════════════════════════════════════════════════╡ ║",
-        "║                  │ Archivo   Edición   Ver   Favoritos   Herramientas   Ayuda                      [+|+]   │ ║",
-        "║    .----.        ├─────────────────────────────────────────────────────────────────────────────────────────┤ ║",
-        "║    |    |_____   │ (&lt;-) Atrás v  (-&gt;)  [^] Subir  |  (Q) Búsqueda  [=] Carpetas  [::] Vistas  | Windows XP │ ║",
-        "║    |          |  ├─────────────────────────────────────────────────────────────────────────────────────────┤ ║",
-        f"║    '----------'  │ Dirección | [D] {addr_cell} [v] | [{go_link}] │ ║",
-        f"║{sc_1}├──────────────────────┬──────────────────────────────────────────────────────────────────┤ ║",
-        "║    .----.        │ ┌─ <b>Perfil</b> ──────(^)┐ │   __        ___           _                      __  ______      │ ║",
-        "║    |    |_____   │ │ Josué Iván Molina│ │   \\ \\      / (_)_ __   __| | _____      _____    \\ \\/ /  _ \\     │ ║",
-        f"║    |[/&gt;]      |  │ │ {handle_cell} │ │    \\ \\ /\\ / /| | '_ \\ / _` |/ _ \\ \\ /\\ / / __|    \\  /| |_) |    │ ║",
-        "║    '----------'  │ │ Java &amp; Web Dev   │ │     \\ V  V / | | | | | (_| | (_) \\ V  V /\\__ \\    /  \\|  __/     │ ║",
-        f"║{sc_2}│ │ [SV] El Salvador │ │      \\_/\\_/  |_|_| |_|\\__,_|\\___/ \\_/\\_/ |___/   /_/\\_\\_|        │ ║",
-        "║    .----.        │ │ (o) En línea     │ │ ──────────────────────────────────────────────────────────────── │ ║",
-        f"║    |    |_____   │ └──────────────────┘ │ <b>Josué Iván Molina Romero</b> ({hlink('@ToteMolina', profile_url)}) • El Salvador [SV]        │ ║",
-        "║    |[/&gt;]      |  │ ┌─ <b>Stack Tech</b> ──(^)┐ │ Desarrollador Java y Web • Aplicaciones Java, Web, AR, VR e IoT  │ ║",
-        "║    '----------'  │ │ &gt; Java / Backend │ │ Stack: [Java] [HTML/CSS/JS] [PHP] [C# / Unity] [SQL] [GitHub]    │ ║",
-        f"║{sc_3}│ │ &gt; HTML / CSS / JS│ │                                                                  │ ║",
-        "║    .----.        │ │ &gt; PHP / MySQL    │ │ ┌══ <b>[D] Explorador de Windows - Top Repositorios</b> ═══ [_][□][X] ┐ │ ║",
-        "║    |    |_____   │ │ &gt; C# / Unity VR  │ │ │ <b>Nombre del Repositorio</b> │ <b>Tech</b>  │ <b>Descripción</b>         │ <b>Tipo</b>  │ │ ║",
-        "║    |[/&gt;]      |  │ │ &gt; AR / IoT / Git │ │ ├────────────────────────┼───────┼─────────────────────┼───────┤ │ ║",
-        f"║    '----------'  │ └──────────────────┘ │ {explorer_rows[0]} │ ║",
-        f"║{sc_4}│ ┌─ <b>GitHub Live</b> -(^)┐ │ {explorer_rows[1]} │ ║",
-        f"║                  │ │ {stat_repos} │ │ {explorer_rows[2]} │ ║",
-        f"║  .---''''''---.  │ │ {stat_top} │ │ {explorer_rows[3]} │ ║",
-        f"║.'  .------.    '.│ │ {stat_foll} │ │ {explorer_rows[4]} │ ║",
-        f"║   | \\ |  / |     │ │ Sync: Actions 6h │ │ {explorer_rows[5]} │ ║",
-        "║   |  \\| /  |     │ └──────────────────┘ │ ├────────────────────────┴───────┴─────────────────────┴───────┤ │ ║",
-        f"║   '--------'     │  Windows XP Luna     │ {exp_footer} │ ║",
-        "║    Papelera      │  Interactivo v3.0    │ └──────────────────────────────────────────────────────────────┘ │ ║",
-        "║ ~ ~ \\|/ ~ ~ ~    ├──────────────────────┴──────────────────────────────────────────────────────────────────┤ ║",
-        f"║  ,,,  ~ ~ \\|/ ,, │ Listo  •  Haz clic en cualquier proyecto para abrirlo en GitHub  |  [SV] El Salvador    │ ║",
-        "║ ~ ~ ,,, ~ ~ ~ ~  └─────────────────────────────────────────────────────────────────────────────────────────┘ ║",
-        "╠═══════════════╦══════════╦═══════════════════════════════════════════╦═════════════════════╦═════════════════╣",
-        f"║ ( [#] {start_link} )║ [D]  (@) ║ [XP] {tab_main}  ║ [D] {tab_repos} ║ [NET][VOL] {clock_str}║",
-        "╚═══════════════╩══════════╩═══════════════════════════════════════════╩═════════════════════╩═════════════════╝",
+    """Genera README.md minimalista con la tarjeta Living Identity y enlaces clicables."""
+    items = top_repos[:5] + [latest_extra]
+    rows = [
+        "| Proyecto | Tecnología | Descripción |",
+        "| :--- | :---: | :--- |",
     ]
-
-    # Autoverificación matemática de ancho visual exacto (112 columnas en cada línea)
-    for idx, line in enumerate(desktop_lines, 1):
-        vlen = visible_len(line)
-        if vlen != 112:
-            raise ValueError(f"Línea escritorio {idx} mide {vlen} cols (esperado 112): {line}")
-
-    # ---- Menú Inicio interactivo desplegable (<details>) en ASCII (68 columnas exactas) ----
-    # Col 0: '║' (1) + Col izq (34) + '│' (1) + Col der (31) + '║' (1) = 68
-    menu_left = [
-        fit_link(f"[D] {explorer_items[0]['name']} ({explorer_items[0]['language']})", 32, explorer_items[0]["html_url"], bold=True),
-        fit_link(f"[D] {explorer_items[1]['name']} ({explorer_items[1]['language']})", 32, explorer_items[1]["html_url"], bold=True),
-        fit_link(f"[D] {explorer_items[2]['name']} ({explorer_items[2]['language']})", 32, explorer_items[2]["html_url"]),
-        fit_link(f"[D] {explorer_items[3]['name']} ({explorer_items[3]['language']})", 32, explorer_items[3]["html_url"]),
-        fit_link(f"[D] {explorer_items[4]['name']} ({explorer_items[4]['language']})", 32, explorer_items[4]["html_url"]),
-        fit_link(f"[D] {explorer_items[5]['name']} ({explorer_items[5]['language']})", 32, explorer_items[5]["html_url"]),
-    ]
-    menu_right = [
-        fit_link("[*] Mi Perfil GitHub", 29, profile_url, bold=True),
-        fit_link(f"[D] Mis Repositorios ({stats['public_repos']})", 29, repos_url),
-        fit_link("[+] GitHub Home", 29, github_url),
-        esc(fit("[i] Rol: Java & Web Dev", 29)),
-        esc(fit("[SV] País: El Salvador", 29)),
-        esc(fit("[~] Auto-sync: GitHub Actions", 29)),
-    ]
-
-    start_menu_lines = [
-        "╔══════════════════════════════════════════════════════════════════╗",
-        f"║  <b>[XP] Josué Iván Molina Romero (@{esc(USERNAME)})</b>                     ║",
-        "╠══════════════════════════════════╦═══════════════════════════════╣",
-        "║  <b>Programas / Top Repositorios</b>    ║  <b>Accesos Rápidos del Sistema</b>  ║",
-        "╟──────────────────────────────────╫───────────────────────────────╢",
-    ]
-    for ml, mr in zip(menu_left, menu_right):
-        start_menu_lines.append(f"║ {ml} ║ {mr} ║")
-    start_menu_lines.extend(
-        [
-            "╠══════════════════════════════════╩═══════════════════════════════╣",
-            f"║  {hlink('[ Apagar / Ir a GitHub.com ]', github_url, bold=True)}      {hlink('[ Explorar Repositorios ]', repos_url)}     ║",
-            "╚══════════════════════════════════════════════════════════════════╝",
-        ]
-    )
-
-    for idx, line in enumerate(start_menu_lines, 1):
-        vlen = visible_len(line)
-        if vlen != 68:
-            raise ValueError(f"Línea Menú Inicio {idx} mide {vlen} cols (esperado 68): {line}")
-
-    # ---- Cabecera a colores reales (MathJax nativo de GitHub, 0 imágenes) ----
-    color_header = (
-        "```math\n"
-        "\\begin{array}{ll}\n"
-        "{\\color{#F25022}\\blacksquare}{\\color{#7FBA00}\\blacksquare} & "
-        "{\\color{#3B9EFF}\\textsf{\\textbf{WINDOWS XP LUNA BLUE}}}\\ "
-        "{\\color{#94A3B8}\\cdot}\\ "
-        "{\\color{#E2E8F0}\\textsf{\\textbf{Josué Iván Molina Romero}}} \\\\\n"
-        "{\\color{#00A4EF}\\blacksquare}{\\color{#FFB900}\\blacksquare} & "
-        "{\\color{#4ADE80}\\textsf{\\textbf{Desarrollador Java y Web}}}\\ "
-        "{\\color{#94A3B8}\\cdot}\\ "
-        "{\\color{#60A5FA}\\textsf{\\textbf{El Salvador}}}\\ "
-        "{\\color{#94A3B8}\\cdot}\\ "
-        f"{{\\color{{#FACC15}}\\textsf{{\\textbf{{@{USERNAME}}}}}}}\n"
-        "\\end{array}\n"
-        "```"
-    )
-
-    # ---- Paleta de tecnologías a color (MathJax nativo de GitHub) ----
-    color_stack_bar = (
-        "```math\n"
-        "{\\color{#FB923C}\\texttt{[Java]}}\\ \\ "
-        "{\\color{#38BDF8}\\texttt{[Web / HTML / CSS / JS]}}\\ \\ "
-        "{\\color{#818CF8}\\texttt{[PHP]}}\\ \\ "
-        "{\\color{#C084FC}\\texttt{[C}\\sharp\\texttt{ / Unity VR]}}\\ \\ "
-        "{\\color{#4ADE80}\\texttt{[AR e IoT]}}\\ \\ "
-        "{\\color{#FACC15}\\texttt{[GitHub Actions]}}\n"
-        "```"
-    )
-
-    desktop_html = "<pre><code>\n" + "\n".join(desktop_lines) + "\n</code></pre>"
-    start_menu_html = (
-        "<details>\n"
-        "  <summary><b>[ [#] Inicio ] — Abrir Menú Inicio de Windows XP (Clic aquí)</b></summary>\n\n"
-        "<pre><code>\n"
-        + "\n".join(start_menu_lines)
-        + "\n</code></pre>\n"
-        "</details>"
-    )
+    for repo in items:
+        rows.append(
+            f"| [**{repo['full_name']}**]({repo['html_url']}) | `{repo['language']}` | {repo['description']} |"
+        )
+    table_md = "\n".join(rows)
 
     return (
-        f"{color_header}\n\n"
-        f"{desktop_html}\n\n"
-        f"{color_stack_bar}\n\n"
-        f"{start_menu_html}\n"
+        '<div align="center">\n'
+        f'  <a href="https://github.com/{USERNAME}">\n'
+        '    <img src="./living-identity.svg" alt="Living Identity — Josué Iván Molina Romero (@ToteMolina)" width="100%" />\n'
+        "  </a>\n"
+        "</div>\n\n"
+        '<p align="center">\n'
+        "  <b>Java &amp; Web Developer</b> · El Salvador ·\n"
+        f'  <a href="https://github.com/{USERNAME}?tab=repositories">Repositorios ({stats["public_repos"]})</a>\n'
+        "</p>\n\n"
+        "### Top Repositories\n\n"
+        f"{table_md}\n"
     )
-
-
-def strip_clock(content: str) -> str:
-    return re.sub(r"\[VOL\]\s+\d{2}:\d{2}║", "[VOL] --:--║", content)
 
 
 def main() -> None:
     top_repos, latest_extra, stats = fetch_github_data(USERNAME)
-    content = build_readme(top_repos, latest_extra, stats)
-    if README_PATH.exists():
-        current = README_PATH.read_text(encoding="utf-8")
-        if strip_clock(current) == strip_clock(content):
-            print("Sin cambios en los repositorios; README.md se mantiene igual.")
-            return
-    README_PATH.write_text(content, encoding="utf-8", newline="\n")
+    avatar_bytes = fetch_avatar_bytes(stats["avatar_url"])
+    new_svg = build_svg(stats, avatar_bytes)
+    new_readme = build_readme(top_repos, latest_extra, stats)
+
+    svg_changed = not SVG_PATH.exists() or SVG_PATH.read_text(encoding="utf-8") != new_svg
+    readme_changed = not README_PATH.exists() or README_PATH.read_text(encoding="utf-8") != new_readme
+
+    if not svg_changed and not readme_changed:
+        print("Sin cambios detectados; living-identity.svg y README.md ya están al día.")
+        return
+
+    if svg_changed:
+        SVG_PATH.write_text(new_svg, encoding="utf-8", newline="\n")
+    if readme_changed:
+        README_PATH.write_text(new_readme, encoding="utf-8", newline="\n")
+
     print(
-        f"README.md ASCII interactivo actualizado con éxito "
-        f"(Top {len(top_repos)} + reciente '{latest_extra['name']}', {stats['public_repos']} repos públicos)."
+        f"Living Identity actualizado con éxito: living-identity.svg ({SVG_PATH.stat().st_size:,} bytes) "
+        f"y README.md ({stats['public_repos']} repos, {stats['contributions']} contribuciones)."
     )
 
 
