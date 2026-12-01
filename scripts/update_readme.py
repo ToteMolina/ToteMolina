@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Genera y actualiza automáticamente el escritorio Windows XP en arte ASCII
-dentro de README.md usando los repositorios públicos de GitHub.
+Genera y actualiza automáticamente el escritorio clásico de Windows XP en arte ASCII
+detallado dentro de README.md, combinando los Top Repositorios fijados con los
+repositorios públicos más recientes y estadísticas en vivo desde la API de GitHub.
 Sin dependencias externas (solo biblioteca estándar de Python).
 """
 
@@ -21,40 +22,70 @@ TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ROOT = Path(__file__).resolve().parent.parent
 README_PATH = ROOT / "README.md"
 
-# Hora de El Salvador (UTC-6, sin horario de verano)
+# Hora oficial de El Salvador (UTC-6)
 SV_TZ = timezone(timedelta(hours=-6))
 
-# Repositorios de respaldo si la API no responde o aún no hay suficientes repos públicos
-FALLBACK_REPOS = [
+# Top Repositorios principales (incluye proyectos colaborativos/organizaciones y propios)
+TOP_REPOS_CONFIG = [
     {
+        "full_name": "sistemaegresadosues-sebt/sebt-fmo",
+        "name": "sebt-fmo",
+        "language": "Web",
+        "short_desc": "Egresados UES-FMO",
+        "description": "Sistema de Egresados UES-FMO",
+        "visibility": "Org",
+    },
+    {
+        "full_name": "ToteMolina/InventarioAR",
         "name": "InventarioAR",
-        "language": "Java / AR",
-        "description": "Inventario Realidad Aum.",
-        "html_url": f"https://github.com/{USERNAME}/InventarioAR",
+        "language": "Java",
+        "short_desc": "Inventario en AR",
+        "description": "Sistema de inventario con Realidad Aumentada",
+        "visibility": "Público",
     },
     {
-        "name": "PracticaTPI",
-        "language": "Web / Java",
-        "description": "Prácticas Técnicas Prog.",
-        "html_url": f"https://github.com/{USERNAME}/PracticaTPI",
+        "full_name": "fatimarqz9/VirooUnityProject",
+        "name": "VirooUnityProject",
+        "language": "C#",
+        "short_desc": "Proyecto VR Unity",
+        "description": "Proyecto de Realidad Virtual en Unity (VIROO)",
+        "visibility": "Colab",
     },
     {
-        "name": USERNAME,
-        "language": "ASCII / XP",
-        "description": "Perfil GitHub Windows XP",
-        "html_url": f"https://github.com/{USERNAME}/{USERNAME}",
+        "full_name": "NathanaelPerez02/Finca-Inteligente-IoT",
+        "name": "Finca-Inteligente-IoT",
+        "language": "PHP",
+        "short_desc": "Monitoreo IoT",
+        "description": "Sistema de monitoreo agrícola y control de acceso IoT",
+        "visibility": "Colab",
+    },
+    {
+        "full_name": "SrCroy/appTrace",
+        "name": "appTrace",
+        "language": "Java",
+        "short_desc": "Trazabilidad Java",
+        "description": "Aplicación de trazabilidad desarrollada en Java",
+        "visibility": "Colab",
     },
 ]
 
+# Descripciones amigables cuando un repo propio no tiene descripción en GitHub
+CUSTOM_DESCRIPTIONS = {
+    "InventarioAR": "Sistema de inventario con Realidad Aumentada",
+    "PracticaTPI": "Prácticas web TPI (HTML)",
+    "PracticaGrupo": "Práctica grupal TPI (HTML)",
+    "ToteMolina": "Perfil GitHub estilo Windows XP",
+    "mr22085_semana_sistemas_2025_tpi": "Semana de Sistemas 2025 (TPI)",
+}
+
 
 def clean_monospace(text: str | None, fallback: str = "") -> str:
-    """Elimina emojis, caracteres de doble ancho y saltos de línea para mantener alineación exacta."""
+    """Limpia emojis y caracteres de doble ancho para garantizar alineación exacta."""
     if not text:
         return fallback
     normalized = unicodedata.normalize("NFC", text)
     chars: list[str] = []
     for ch in normalized:
-        # Solo caracteres imprimibles del plano básico (BMP) con ancho de 1 celda
         if ord(ch) > 0xFFFF:
             continue
         cat = unicodedata.category(ch)
@@ -83,180 +114,257 @@ def center_fit(text: str, width: int) -> str:
     return text.center(width)
 
 
-def fetch_repos(username: str) -> tuple[list[dict], int]:
-    """Obtiene los repositorios públicos más recientes desde la API de GitHub."""
-    url = (
-        f"https://api.github.com/users/{username}/repos"
-        "?type=owner&sort=pushed&direction=desc&per_page=100"
-    )
+def api_get(url: str) -> dict | list | None:
+    """Realiza una petición GET a la API de GitHub con manejo seguro de errores."""
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": f"{username}-xp-desktop-updater",
+        "User-Agent": f"{USERNAME}-xp-desktop-updater",
     }
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
-
     req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        print(f"[aviso] No se pudo consultar la API de GitHub ({exc}); usando respaldo.")
-        return FALLBACK_REPOS, len(FALLBACK_REPOS)
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None
 
-    public_own = [r for r in data if not r.get("private") and not r.get("fork")]
-    total_public = len(public_own)
 
-    # Priorizar repos de proyectos (excluyendo el repo especial de perfil al inicio)
-    project_repos = [
-        r for r in public_own if r.get("name", "").lower() != username.lower()
-    ]
-    profile_repo = [
-        r for r in public_own if r.get("name", "").lower() == username.lower()
-    ]
+def fetch_github_data(username: str) -> tuple[list[dict], dict | None, dict]:
+    """
+    Obtiene:
+      1. Metadatos actualizados de los 5 Top Repositorios.
+      2. El repositorio público más reciente de `username` que no esté ya en los Top 5.
+      3. Estadísticas del perfil (repos públicos, seguidores).
+    """
+    # 1. Enriquecer Top Repositorios desde la API (manteniendo fallback si alguno es privado)
+    top_repos: list[dict] = []
+    top_names_lower: set[str] = set()
+    for cfg in TOP_REPOS_CONFIG:
+        full_name = cfg["full_name"]
+        top_names_lower.add(cfg["name"].lower())
+        data = api_get(f"https://api.github.com/repos/{full_name}")
+        if isinstance(data, dict) and data.get("name"):
+            name = clean_monospace(data.get("name"), cfg["name"])
+            lang = clean_monospace(data.get("language"), cfg["language"])
+            raw_desc = clean_monospace(data.get("description"), "")
+            desc = raw_desc or cfg["description"]
+            url = data.get("html_url") or f"https://github.com/{full_name}"
+        else:
+            name = cfg["name"]
+            lang = cfg["language"]
+            desc = cfg["description"]
+            url = f"https://github.com/{full_name}"
 
-    ordered = project_repos + profile_repo
-    if not ordered:
-        return FALLBACK_REPOS, len(FALLBACK_REPOS)
-
-    parsed: list[dict] = []
-    for r in ordered:
-        parsed.append(
+        top_repos.append(
             {
-                "name": clean_monospace(r.get("name"), "Repo"),
-                "language": clean_monospace(r.get("language"), "GitHub"),
-                "description": clean_monospace(
-                    r.get("description"), "Proyecto en GitHub"
-                ),
-                "html_url": r.get("html_url")
-                or f"https://github.com/{username}/{r.get('name', '')}",
+                "full_name": full_name,
+                "name": name,
+                "language": lang,
+                "short_desc": cfg["short_desc"],
+                "description": desc,
+                "html_url": url,
+                "visibility": cfg["visibility"],
             }
         )
-    return parsed, total_public
 
-
-def build_readme(repos: list[dict], total_public: int) -> str:
-    """Construye el README.md completo con escritorio Windows XP ASCII (92 cols exactas)."""
-    # Tomar hasta 3 repos principales + fila "Mis Repos" (o 4 repos si hay 4 o más)
-    top_repos = repos[:4]
-    while len(top_repos) < 4:
-        if len(top_repos) == 3:
-            top_repos.append(
-                {
-                    "name": "Mis Repos",
-                    "language": "GitHub",
-                    "description": f"github.com/{USERNAME}",
-                    "html_url": f"https://github.com/{USERNAME}?tab=repositories",
-                }
+    # 2. Repositorios públicos del usuario (incluyendo forks como PracticaTPI)
+    user_repos_raw = api_get(
+        f"https://api.github.com/users/{username}/repos"
+        "?type=owner&sort=pushed&direction=desc&per_page=100"
+    )
+    latest_extra: dict | None = None
+    total_public = 5
+    if isinstance(user_repos_raw, list):
+        public_repos = [r for r in user_repos_raw if not r.get("private")]
+        total_public = len(public_repos)
+        # Preferir repos nuevos/recientes que no sean el perfil ni estén ya en Top 5
+        for r in public_repos:
+            rname = clean_monospace(r.get("name"), "")
+            if not rname or rname.lower() in top_names_lower or rname.lower() == username.lower():
+                continue
+            lang = clean_monospace(r.get("language"), "Web" if "tpi" in rname.lower() else "GitHub")
+            desc = clean_monospace(
+                r.get("description"),
+                CUSTOM_DESCRIPTIONS.get(rname, "Proyecto reciente en GitHub"),
             )
-        else:
-            top_repos.append(
-                {
-                    "name": "Nuevo Repo",
-                    "language": "Próximo",
-                    "description": "Espacio para proyecto",
-                    "html_url": f"https://github.com/{USERNAME}?tab=repositories",
-                }
-            )
+            latest_extra = {
+                "full_name": r.get("full_name") or f"{username}/{rname}",
+                "name": rname,
+                "language": lang,
+                "description": desc,
+                "html_url": r.get("html_url") or f"https://github.com/{username}/{rname}",
+                "visibility": "Reciente",
+            }
+            break
 
-    # Etiquetas de los 2 accesos directos del escritorio izquierdo (19 chars centrados)
-    shortcut_1 = center_fit(top_repos[0]["name"], 19)
-    shortcut_2 = center_fit(top_repos[1]["name"], 19)
+    if latest_extra is None:
+        latest_extra = {
+            "full_name": f"{username}/PracticaTPI",
+            "name": "PracticaTPI",
+            "language": "HTML",
+            "description": "Prácticas web TPI (HTML)",
+            "html_url": f"https://github.com/{username}/PracticaTPI",
+            "visibility": "Público",
+        }
 
-    # Filas del Explorador de Windows (60 chars internos: 20 + │ + 12 + │ + 26)
+    # 3. Perfil del usuario (seguidores / repos)
+    profile_raw = api_get(f"https://api.github.com/users/{username}")
+    stats = {
+        "public_repos": total_public,
+        "followers": 1,
+    }
+    if isinstance(profile_raw, dict):
+        if isinstance(profile_raw.get("public_repos"), int):
+            stats["public_repos"] = profile_raw["public_repos"]
+        if isinstance(profile_raw.get("followers"), int):
+            stats["followers"] = profile_raw["followers"]
+
+    return top_repos, latest_extra, stats
+
+
+def build_readme(top_repos: list[dict], latest_extra: dict, stats: dict) -> str:
+    """
+    Construye el escritorio Windows XP Luna Blue en arte ASCII/CP437 de 98 columnas exactas.
+    Ancho total = 98:
+      Col 0:       '║' (1)
+      Cols 1..20:  Escritorio izquierdo (20 chars)
+      Cols 21..95: Ventana principal Windows XP (75 chars: '┌' + 73 + '┐')
+      Col 96:      ' ' (1)
+      Col 97:      '║' (1)
+      Total = 1 + 20 + 75 + 1 + 1 = 98
+    Interior ventana (73 chars):
+      Panel lateral azul XP (20 chars) + '│' (1) + Panel derecho (52 chars) = 73
+    """
+    explorer_items = top_repos[:5] + [latest_extra]
+
+    # Filas del Explorador dentro del panel derecho (50 chars de ancho total: '┌' + 48 + '┐')
+    # Columnas internas (48 chars): Nombre (18) + '│' (1) + Tech (7) + '│' (1) + Desc (21) = 48
     explorer_rows: list[str] = []
-    for idx, repo in enumerate(top_repos):
-        prefix = " > [D] " if idx == 0 else "   [D] "
-        col_name = prefix + fit(repo["name"], 12) + " "
-        col_tech = " " + fit(repo["language"], 10) + " "
-        col_desc = " " + fit(repo["description"], 24) + " "
-        explorer_rows.append(f"│{col_name}│{col_tech}│{col_desc}│")
+    for idx, repo in enumerate(explorer_items):
+        marker = "► " if idx == 0 else "  "
+        c_name = marker + fit(repo["name"], 15) + " "
+        c_tech = " " + fit(repo["language"], 5) + " "
+        c_desc = " " + fit(repo.get("short_desc") or repo["description"], 19) + " "
+        row_str = f"│{c_name}│{c_tech}│{c_desc}│"
+        assert len(row_str) == 50, f"Fila explorador inválida ({len(row_str)}): {row_str}"
+        explorer_rows.append(row_str)
 
-    # Barra de estado del Explorador (60 chars internos)
-    footer_left = f" {len(top_repos)} objetos ({total_public} repos públicos)"
-    footer_right = "Mi PC/GitHub  "
-    spacer = max(1, 60 - len(footer_left) - len(footer_right))
-    explorer_footer = f"│{fit(footer_left, 60 - len(footer_right) - spacer)}{' ' * spacer}{footer_right}│"
-    if len(explorer_footer) != 62:
-        explorer_footer = f"│{fit(footer_left, 45)} Mi PC/GitHub │"
+    # Accesos directos del escritorio izquierdo (18 chars centrados + 1 espacio por lado = 20)
+    sc_1 = " " + center_fit("Mis Repositorios", 18) + " "
+    sc_2 = " " + center_fit("InventarioAR", 18) + " "
+    sc_3 = " " + center_fit("sebt-fmo", 18) + " "
+    sc_4 = " " + center_fit(latest_extra["name"], 18) + " "
 
-    # Reloj actual en hora de El Salvador (HH:MM)
+    # Estadísticas en el panel lateral izquierdo (20 chars internos: ' ░ ' + 16 + ' ')
+    repos_stat = fit(f"Repos pub.: {stats['public_repos']}", 16)
+    top_stat = fit(f"Top Proy.:  {len(top_repos)}", 16)
+    foll_stat = fit(f"Seguidores: {stats['followers']}", 16)
+
+    # Reloj actual en El Salvador (UTC-6)
     clock_str = datetime.now(SV_TZ).strftime("%H:%M")
 
+    # Barra de estado del explorador (48 chars internos)
+    exp_left = f" {len(explorer_items)} objetos (Top + Reciente)"
+    exp_right = "Mi PC/GitHub "
+    exp_sp = max(1, 48 - len(exp_left) - len(exp_right))
+    exp_footer = f"│{fit(exp_left, 48 - len(exp_right) - exp_sp)}{' ' * exp_sp}{exp_right}│"
+
+    # Dirección (73 chars internos de la ventana)
+    addr_path = fit(f"C:\\GitHub\\{USERNAME}\\Sobre_Mi", 42)
+
     ascii_lines = [
-        "╔══════════════════════════════════════════════════════════════════════════════════════════╗",
-        "║       .--.            ┌────────────────────────────────────────────────────────────────┐ ║",
-        "║    .-(    ).          │ [■] Sobre mí - Josué Iván Molina Romero            [_] [□] [X] │ ║",
-        "║   (___.__)__)         ├────────────────────────────────────────────────────────────────┤ ║",
-        "║                       │ Archivo  Edición  Ver  Favoritos  Herramientas  Ayuda    [WIN] │ ║",
-        "║      ______           ├────────────────────────────────────────────────────────────────┤ ║",
-        f"║     |      |_____     │ Dirección: [ {fit(f'C:\\GitHub\\{USERNAME}\\Sobre_Mi', 38)} ]  [-> Ir] │ ║",
-        "║     |____________|    ├────────────────────────────────────────────────────────────────┤ ║",
-        "║    Mis Repositorios   │  ┌─────────┐  Josué Iván Molina Romero (@ToteMolina)           │ ║",
-        "║                       │  │   ___   │  Desarrollador Java y Web  |  El Salvador [SV]    │ ║",
-        "║      ______           │  │  (o o)  │  -----------------------------------------------  │ ║",
-        "║     |      |_____     │  │  [</>]  │  Apasionado por crear aplicaciones en Java y      │ ║",
-        "║     |[^]_________|    │  └─────────┘  soluciones web modernas con código limpio.       │ ║",
-        f"║  {shortcut_1}  │  Stack: [Java] [HTML/CSS/JS] [Web] [SQL] [Git & GitHub]        │ ║",
-        "║                       │                                                                │ ║",
-        "║      ______           │ ┌─ Explorador de Windows - Mis Repositorios ──────[_][□][X]──┐ │ ║",
-        "║     |      |_____     │ │ Repositorio        │ Tech       │ Descripción              │ │ ║",
-        "║     |[^]_________|    │ ├────────────────────┼────────────┼──────────────────────────┤ │ ║",
-        f"║  {shortcut_2}  │ {explorer_rows[0]} │ ║",
-        f"║                       │ {explorer_rows[1]} │ ║",
-        f"║    ___...-------...   │ {explorer_rows[2]} │ ║",
-        f"║  .'    .-.         '. │ {explorer_rows[3]} │ ║",
-        "║ /     |///|           │ ├────────────────────┴────────────┴──────────────────────────┤ │ ║",
-        f"║       |___|           │ {explorer_footer} │ ║",
-        "║      Papelera         │ └────────────────────────────────────────────────────────────┘ │ ║",
-        "║  ~~~~~~~~~~~~~~~~~~~  ├────────────────────────────────────────────────────────────────┤ ║",
-        "║  :::::::::::::::::::  │ Listo | Desarrollador Java y Web - El Salvador      [Internet] │ ║",
-        "║  :::::::::::::::::::  └────────────────────────────────────────────────────────────────┘ ║",
-        "╠════════════╦═══════════════════════════╦════════════════════╦════════════════════════════╣",
-        f"║ [+] Inicio ║ [■] Sobre mí - Josué I... ║ [D] Mis Repos...   ║ < [NET] [VOL] [OK]  {clock_str}  ║",
-        "╚════════════╩═══════════════════════════╩════════════════════╩════════════════════════════╝",
+        "╔════════════════════════════════════════════════════════════════════════════════════════════════╗",
+        "║   ░░▒▒▓▒▒░░        ┌─────────────────────────────────────────────────────────────────────────┐ ║",
+        "║ ░▒▓▓█████▓▓▒░      │▓▓ [■] Sobre mí - Josué Iván Molina Romero ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ [_][□][X] ▓▓│ ║",
+        "║  ░▒▒▓▓▓▓▓▒▒░       ├─────────────────────────────────────────────────────────────────────────┤ ║",
+        "║      ▄▄▄▄          │ Archivo  Edición  Ver  Favoritos  Herramientas  Ayuda              [▀▄] │ ║",
+        "║     █░░░░█▄▄▄▄     ├─────────────────────────────────────────────────────────────────────────┤ ║",
+        "║     █░░░░░░░░░█    │ [◄ Atrás] [►] [▲] │ [?] Búsqueda  [█] Carpetas  [≡] Vistas   ░░ Windows │ ║",
+        "║     ▀█████████▀    ├─────────────────────────────────────────────────────────────────────────┤ ║",
+        f"║{sc_1}│ Dirección │ [█] {addr_path} [▼] │ [► Ir] │ ║",
+        "║      ▄▄▄▄          ├────────────────────┬────────────────────────────────────────────────────┤ ║",
+        "║     █░░░░█▄▄▄▄     │░▓▓ Perfil ▓▓▓▓▓ [▲]│     ▀█▀ █▀█ ▀█▀ █▀▀   █▄█ █▀█ █   ▀█▀ █▄ █ █▀█     │ ║",
+        "║     █[^]░░░░░░█    │░ Josué Iván Molina │      █  █ █  █  █▀▀   █ █ █ █ █    █  █ ▀█ █▀█     │ ║",
+        "║     ▀█████████▀    │░ @ToteMolina       │      ▀  ▀▀▀  ▀  ▀▀▀   ▀ ▀ ▀▀▀ ▀▀▀ ▀▀▀ ▀  ▀ ▀ ▀     │ ║",
+        f"║{sc_2}│░ Java & Web Dev    │  ────────────────────────────────────────────────  │ ║",
+        "║      ▄▄▄▄          │░ [SV] El Salvador  │  Josué Iván Molina Romero • Java & Web Developer   │ ║",
+        "║     █░░░░█▄▄▄▄     │░ (o) En línea      │  El Salvador [SV] • Apps Java, Web, AR, VR e IoT   │ ║",
+        "║     █[^]░░░░░░█    │░───────────────────│  [Java] [Web/PHP] [C#/Unity] [SQL] [Git & GitHub]  │ ║",
+        "║     ▀█████████▀    │░▓▓ Stack Tech ▓ [▲]│                                                    │ ║",
+        f"║{sc_3}│░ + Java / Backend  │ ┌▓▓ [█] Explorador - Top Repositorios ▓ [_][□][X]┐ │ ║",
+        "║      ▄▄▄▄          │░ + HTML / CSS / JS │ │ Proyecto         │ Tech  │ Descripción         │ │ ║",
+        "║     █░░░░█▄▄▄▄     │░ + PHP / MySQL     │ ├──────────────────┼───────┼─────────────────────┤ │ ║",
+        f"║     █[^]░░░░░░█    │░ + C# / Unity / VR │ {explorer_rows[0]} │ ║",
+        f"║     ▀█████████▀    │░ + AR / IoT / Git  │ {explorer_rows[1]} │ ║",
+        f"║{sc_4}│░───────────────────│ {explorer_rows[2]} │ ║",
+        f"║    ░░░░▒▒▒▓▓▓▄▄▄   │░▓▓ GitHub Live  [▲]│ {explorer_rows[3]} │ ║",
+        f"║  ░▒▒▓▓██  ╔═══╗ ██ │░ {repos_stat}  │ {explorer_rows[4]} │ ║",
+        f"║ ▒▓▓█████  ║///║ ██ │░ {top_stat}  │ {explorer_rows[5]} │ ║",
+        f"║ ▓███████  ╚═══╝ ██ │░ {foll_stat}  │ ├──────────────────┴───────┴─────────────────────┤ │ ║",
+        f"║ ▓███ Papelera ████ │░ Tema: XP Luna     │ {exp_footer} │ ║",
+        "║ ▓█████████████████ │░ Vista: Detalles   │ └────────────────────────────────────────────────┘ │ ║",
+        "║ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ├────────────────────┴────────────────────────────────────────────────────┤ ║",
+        "║ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │ Listo • Josué Iván Molina Romero (@ToteMolina)    [SV] Internet • 100%  │ ║",
+        "║ ░░░░░░░░░░░░░░░░░░ └─────────────────────────────────────────────────────────────────────────┘ ║",
+        "╠════════════════╦═══════════════════════════════╦══════════════════════╦════════════════════════╣",
+        f"║▓▓ [▀▄] Inicio ▓║ [■] Sobre mí - Josué Iván...  ║ [█] Top Repositorios ║ ◄ [NET][VOL][OK] {clock_str} ║",
+        "╚════════════════╩═══════════════════════════════╩══════════════════════╩════════════════════════╝",
     ]
 
-    # Autoverificación estricta de ancho exacto (92 columnas)
+    # Autoverificación estricta de ancho exacto (98 columnas) y bordes verticales
     for idx, line in enumerate(ascii_lines, 1):
-        if len(line) != 92:
-            raise ValueError(f"Línea {idx} mide {len(line)} chars (esperado 92): {line}")
+        if len(line) != 98:
+            raise ValueError(f"Línea {idx} mide {len(line)} chars (esperado 98): {line}")
 
-    # Enlaces clicables debajo del escritorio ASCII
-    quick_links = [f'  <a href="https://github.com"><code>[ Inicio (GitHub) ]</code></a> •']
-    seen_urls: set[str] = set()
-    for repo in top_repos:
-        url = repo["html_url"]
-        if url in seen_urls or url.endswith("?tab=repositories"):
-            continue
-        seen_urls.add(url)
-        quick_links.append(
-            f'  <a href="{url}"><code>[ {repo["name"]} ]</code></a> •'
+    # Sección clicable debajo del escritorio con enlaces directos a los Top Repositorios
+    table_rows = [
+        "| Carpeta | Repositorio | Tecnología | Descripción |",
+        "| :--- | :--- | :---: | :--- |",
+    ]
+    for repo in explorer_items:
+        table_rows.append(
+            f"| `[DIR]` | [**{repo['full_name']}**]({repo['html_url']}) | `{repo['language']}` | {repo['description']} |"
         )
-    quick_links.append(
-        f'  <a href="https://github.com/{USERNAME}?tab=repositories"><code>[ Mis Repositorios ]</code></a>'
+
+    quick_dock = (
+        '<p align="center">\n'
+        '  <a href="https://github.com"><code>[ Inicio (GitHub) ]</code></a> •\n'
+        f'  <a href="https://github.com/{USERNAME}?tab=repositories"><code>[ Todos mis Repositorios ({stats["public_repos"]}) ]</code></a> •\n'
+        '  <a href="https://github.com/ToteMolina/InventarioAR"><code>[ InventarioAR ]</code></a> •\n'
+        '  <a href="https://github.com/sistemaegresadosues-sebt/sebt-fmo"><code>[ sebt-fmo ]</code></a>\n'
+        "</p>"
     )
 
     body = "\n".join(ascii_lines)
-    links_html = "\n".join(quick_links)
-    return f"```text\n{body}\n```\n\n<p align=\"center\">\n{links_html}\n</p>\n"
+    table_md = "\n".join(table_rows)
+
+    return (
+        f"```text\n{body}\n```\n\n"
+        f"{quick_dock}\n\n"
+        "### Explorador Rápido — Top Repositorios\n\n"
+        f"{table_md}\n"
+    )
 
 
 def strip_clock(content: str) -> str:
     """Ignora solo la hora del reloj al comparar para evitar commits vacíos cada 6h."""
-    return re.sub(r"\[OK\]\s+\d{2}:\d{2}\s+║", "[OK]  --:--  ║", content)
+    return re.sub(r"\[OK\]\s+\d{2}:\d{2}\s+║", "[OK] --:-- ║", content)
 
 
 def main() -> None:
-    repos, total_public = fetch_repos(USERNAME)
-    content = build_readme(repos, total_public)
+    top_repos, latest_extra, stats = fetch_github_data(USERNAME)
+    content = build_readme(top_repos, latest_extra, stats)
     if README_PATH.exists():
         current = README_PATH.read_text(encoding="utf-8")
         if strip_clock(current) == strip_clock(content):
             print("Sin cambios en los repositorios; README.md se mantiene igual.")
             return
     README_PATH.write_text(content, encoding="utf-8", newline="\n")
-    print(f"README.md actualizado con éxito ({total_public} repos públicos encontrados).")
+    print(
+        f"README.md actualizado con éxito "
+        f"(Top {len(top_repos)} + reciente '{latest_extra['name']}', {stats['public_repos']} repos públicos)."
+    )
 
 
 if __name__ == "__main__":
