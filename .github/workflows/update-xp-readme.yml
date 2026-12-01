@@ -1,4 +1,4 @@
-name: Actualizar Escritorio Windows XP
+name: Actualizar Escritorio Windows XP ASCII
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  update-xp-desktop:
+  update-readme:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar repositorio
@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Actualizar xp-desktop.svg y README.md con repositorios recientes
+      - name: Actualizar README.md ASCII con repositorios recientes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
@@ -29,12 +29,12 @@ jobs:
 
       - name: Guardar cambios si hubo actualizaciones
         run: |
-          if git diff --quiet xp-desktop.svg README.md; then
+          if git diff --quiet README.md; then
             echo "Sin cambios en los repositorios; no se requiere commit."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add xp-desktop.svg README.md
-            git commit -m "chore: actualizar escritorio Windows XP con repositorios recientes"
+            git add README.md
+            git commit -m "chore: actualizar escritorio Windows XP ASCII con repositorios recientes"
             git push
           fi
