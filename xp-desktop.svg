@@ -1,0 +1,892 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" role="img" aria-label="Escritorio clásico de Windows XP - Perfil de GitHub de Josué Iván Molina Romero (ToteMolina)">
+  <title>Windows XP Luna Blue Desktop - Josué Iván Molina Romero</title>
+  <defs>
+    <!-- ======================== BLISS WALLPAPER GRADIENTS ======================== -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1960BD"/>
+      <stop offset="32%" stop-color="#3680D8"/>
+      <stop offset="68%" stop-color="#69AAEC"/>
+      <stop offset="92%" stop-color="#A6D1F7"/>
+      <stop offset="100%" stop-color="#CBE4FA"/>
+    </linearGradient>
+
+    <linearGradient id="farHillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6FB53A"/>
+      <stop offset="55%" stop-color="#4F9621"/>
+      <stop offset="100%" stop-color="#387715"/>
+    </linearGradient>
+
+    <linearGradient id="midHillGrad" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#8FD938"/>
+      <stop offset="30%" stop-color="#72C125"/>
+      <stop offset="70%" stop-color="#4B9A16"/>
+      <stop offset="100%" stop-color="#32730D"/>
+    </linearGradient>
+
+    <linearGradient id="frontHillGrad" x1="0.2" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#85D22E"/>
+      <stop offset="35%" stop-color="#62B21E"/>
+      <stop offset="75%" stop-color="#418A13"/>
+      <stop offset="100%" stop-color="#28640B"/>
+    </linearGradient>
+
+    <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#A4F04A" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="cloudGrad" cx="45%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="65%" stop-color="#F1F7FD" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#C8DDF2" stop-opacity="0.72"/>
+    </radialGradient>
+
+    <!-- ======================== WINDOWS XP LUNA BLUE UI GRADIENTS ======================== -->
+    <linearGradient id="titleBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#489BFF"/>
+      <stop offset="10%" stop-color="#236CE2"/>
+      <stop offset="42%" stop-color="#0D5CE0"/>
+      <stop offset="82%" stop-color="#0845C8"/>
+      <stop offset="94%" stop-color="#0433A9"/>
+      <stop offset="100%" stop-color="#032682"/>
+    </linearGradient>
+
+    <linearGradient id="subTitleBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5AA5FF"/>
+      <stop offset="15%" stop-color="#2B75E8"/>
+      <stop offset="80%" stop-color="#1453CE"/>
+      <stop offset="100%" stop-color="#0A3AA8"/>
+    </linearGradient>
+
+    <linearGradient id="capBtnBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7AB8FF"/>
+      <stop offset="30%" stop-color="#357DF0"/>
+      <stop offset="78%" stop-color="#1955CF"/>
+      <stop offset="100%" stop-color="#103FA8"/>
+    </linearGradient>
+
+    <linearGradient id="capBtnRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F79B86"/>
+      <stop offset="28%" stop-color="#E55336"/>
+      <stop offset="78%" stop-color="#C52914"/>
+      <stop offset="100%" stop-color="#9A1407"/>
+    </linearGradient>
+
+    <linearGradient id="toolbarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8F7F0"/>
+      <stop offset="50%" stop-color="#EFECE0"/>
+      <stop offset="100%" stop-color="#E2DEC9"/>
+    </linearGradient>
+
+    <linearGradient id="xpSidebarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7BA2E7"/>
+      <stop offset="55%" stop-color="#6B8CE0"/>
+      <stop offset="100%" stop-color="#6375D6"/>
+    </linearGradient>
+
+    <linearGradient id="cardHeaderGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#215DC6"/>
+      <stop offset="55%" stop-color="#2969D8"/>
+      <stop offset="100%" stop-color="#3E82EC"/>
+    </linearGradient>
+
+    <linearGradient id="cardHeaderLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#E2ECFC"/>
+      <stop offset="100%" stop-color="#C6D8F7"/>
+    </linearGradient>
+
+    <linearGradient id="bioBannerGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F8FF"/>
+      <stop offset="60%" stop-color="#EAF2FE"/>
+      <stop offset="100%" stop-color="#DCE9FC"/>
+    </linearGradient>
+
+    <linearGradient id="colHeaderGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCFCF9"/>
+      <stop offset="65%" stop-color="#F0EDE1"/>
+      <stop offset="100%" stop-color="#DFDBC8"/>
+    </linearGradient>
+
+    <!-- ======================== TASKBAR & START BUTTON GRADIENTS ======================== -->
+    <linearGradient id="taskbarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A94F8"/>
+      <stop offset="9%" stop-color="#2664E0"/>
+      <stop offset="30%" stop-color="#2059D7"/>
+      <stop offset="84%" stop-color="#1942A7"/>
+      <stop offset="100%" stop-color="#123185"/>
+    </linearGradient>
+
+    <linearGradient id="startBtnGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A7E88B"/>
+      <stop offset="10%" stop-color="#57BE4A"/>
+      <stop offset="44%" stop-color="#3EA337"/>
+      <stop offset="82%" stop-color="#2A8426"/>
+      <stop offset="100%" stop-color="#1E661C"/>
+    </linearGradient>
+
+    <linearGradient id="trayGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#28A9F2"/>
+      <stop offset="14%" stop-color="#158EE1"/>
+      <stop offset="82%" stop-color="#0D75CD"/>
+      <stop offset="100%" stop-color="#095EAD"/>
+    </linearGradient>
+
+    <linearGradient id="taskActiveGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1540A8"/>
+      <stop offset="25%" stop-color="#1B4EC7"/>
+      <stop offset="85%" stop-color="#1E55D3"/>
+      <stop offset="100%" stop-color="#2A65E3"/>
+    </linearGradient>
+
+    <linearGradient id="taskIdleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5CA0FF"/>
+      <stop offset="18%" stop-color="#3A7DF0"/>
+      <stop offset="85%" stop-color="#2B6ADF"/>
+      <stop offset="100%" stop-color="#2058C9"/>
+    </linearGradient>
+
+    <!-- ======================== XP FOLDER ICON GRADIENTS ======================== -->
+    <linearGradient id="folderBackGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE68A"/>
+      <stop offset="100%" stop-color="#D99B20"/>
+    </linearGradient>
+
+    <linearGradient id="folderFrontGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#FFF2A6"/>
+      <stop offset="30%" stop-color="#FFD964"/>
+      <stop offset="78%" stop-color="#F0B52E"/>
+      <stop offset="100%" stop-color="#CF8B14"/>
+    </linearGradient>
+
+    <linearGradient id="xpGreenBtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BE47B"/>
+      <stop offset="45%" stop-color="#48B23B"/>
+      <stop offset="100%" stop-color="#257B1E"/>
+    </linearGradient>
+
+    <linearGradient id="avatarBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3E8DF2"/>
+      <stop offset="100%" stop-color="#1247A8"/>
+    </linearGradient>
+
+    <!-- ======================== FILTERS ======================== -->
+    <filter id="windowShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="4" dy="7" stdDeviation="7" flood-color="#051738" flood-opacity="0.45"/>
+    </filter>
+
+    <filter id="subWindowShadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2.5" flood-color="#0F2D6B" flood-opacity="0.22"/>
+    </filter>
+
+    <filter id="iconTextShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="1" dy="1.2" stdDeviation="1.1" flood-color="#000000" flood-opacity="0.92"/>
+    </filter>
+
+    <filter id="titleTextShadow" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="1" dy="1" stdDeviation="0.6" flood-color="#001654" flood-opacity="0.9"/>
+    </filter>
+
+    <filter id="startTextShadow" x="-10%" y="-15%" width="120%" height="135%">
+      <feDropShadow dx="1" dy="1.2" stdDeviation="0.8" flood-color="#0E3B0C" flood-opacity="0.85"/>
+    </filter>
+
+    <filter id="cloudBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+
+    <!-- ======================== REUSABLE ICON SYMBOLS ======================== -->
+    <!-- Classic Windows XP Folder (54x46) -->
+    <g id="xpFolderLarge">
+      <!-- Ground Shadow -->
+      <ellipse cx="28" cy="45" rx="22" ry="3.5" fill="#0B2408" opacity="0.34"/>
+      <!-- Back Plate + Tab -->
+      <path d="M4,11 C4,8.5 5.8,7 8.5,7 L19.5,7 C21.2,7 22.4,8 23.4,9.6 L25,11.5 L45,11.5 C47.5,11.5 49,13 49,15.5 L49,40 C49,42 47.5,43.5 45.5,43.5 L7.5,43.5 C5.5,43.5 4,42 4,40 Z"
+            fill="url(#folderBackGrad)" stroke="#9C680D" stroke-width="1.2"/>
+      <!-- White paper sheets peeking inside -->
+      <rect x="9" y="13.5" width="34" height="24" rx="1" fill="#FFFFFF" stroke="#C7D2DF" stroke-width="0.7"/>
+      <line x1="13" y1="17.5" x2="36" y2="17.5" stroke="#B7C8DC" stroke-width="1"/>
+      <line x1="13" y1="21" x2="31" y2="21" stroke="#CAD6E6" stroke-width="1"/>
+      <!-- Front Tilted Flap -->
+      <path d="M2.5,18.5 C2.2,16.5 3.6,15 5.8,15 L48.5,15 C50.8,15 52.2,16.6 51.8,18.8 L48.8,41.2 C48.5,42.8 47,44 45.2,44 L7.5,44 C5.7,44 4.3,42.8 4,41.2 Z"
+            fill="url(#folderFrontGrad)" stroke="#9C680D" stroke-width="1.25"/>
+      <!-- Top glossy rim on front flap -->
+      <path d="M5,16.5 L49.5,16.5" stroke="#FFFBE0" stroke-width="1.3" opacity="0.85"/>
+    </g>
+
+    <!-- Classic XP Shortcut Overlay Box (16x16) -->
+    <g id="xpShortcutBadge">
+      <rect x="0" y="0" width="16" height="16" rx="1.5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.1"/>
+      <rect x="1.2" y="1.2" width="13.6" height="13.6" rx="0.8" fill="none" stroke="#E0E0E0" stroke-width="0.8"/>
+      <path d="M3.5,12.5 C3.5,8.5 6.2,6.2 10,6.2 L10,3.6 L13.8,7.4 L10,11.2 L10,8.7 C7.6,8.7 5.8,9.8 5.2,12.5 Z" fill="#111111"/>
+    </g>
+
+    <!-- Mini XP Folder (22x19) for Explorer list -->
+    <g id="xpFolderMini">
+      <path d="M1.5,4.5 C1.5,3.2 2.4,2.5 3.6,2.5 L8.4,2.5 L10.2,4.5 L19,4.5 C20,4.5 20.8,5.2 20.8,6.2 L20.8,16.8 C20.8,17.7 20,18.4 19,18.4 L3.2,18.4 C2.2,18.4 1.5,17.7 1.5,16.8 Z"
+            fill="url(#folderBackGrad)" stroke="#9A660D" stroke-width="0.9"/>
+      <path d="M1,7.5 C0.9,6.6 1.6,6 2.5,6 L20.4,6 C21.3,6 21.9,6.7 21.7,7.6 L20.4,17.2 C20.2,17.9 19.6,18.5 18.8,18.5 L3.1,18.5 C2.3,18.5 1.7,17.9 1.6,17.2 Z"
+            fill="url(#folderFrontGrad)" stroke="#9A660D" stroke-width="0.9"/>
+      <line x1="2.3" y1="6.9" x2="20.4" y2="6.9" stroke="#FFFAD6" stroke-width="0.8"/>
+    </g>
+
+    <!-- Mini El Salvador Flag (18x12) -->
+    <g id="svFlag">
+      <rect x="0" y="0" width="18" height="12" rx="1.2" fill="#FFFFFF" stroke="#5A7AA8" stroke-width="0.6"/>
+      <rect x="0.3" y="0.3" width="17.4" height="3.8" fill="#0F47AF"/>
+      <rect x="0.3" y="7.9" width="17.4" height="3.8" fill="#0F47AF"/>
+      <circle cx="9" cy="6" r="1.45" fill="#D4A017"/>
+      <polygon points="9,4.9 10,6.6 8,6.6" fill="#2B8A3E"/>
+    </g>
+
+    <!-- ClipPath for main window inner area -->
+    <clipPath id="mainWinClip">
+      <path d="M224,26 L1158,26 Q1166,26 1166,34 L1166,582 L216,582 L216,34 Q216,26 224,26 Z"/>
+    </clipPath>
+    <clipPath id="subWinClip">
+      <path d="M444,288 L1141,288 Q1147,288 1147,294 L1147,544 L438,544 L438,294 Q438,288 444,288 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- ========================================================================= -->
+  <!-- 1. BLISS WALLPAPER (SKY, CLOUDS, ROLLING GREEN HILLS)                     -->
+  <!-- ========================================================================= -->
+  <rect x="0" y="0" width="1200" height="610" fill="url(#skyGrad)"/>
+
+  <!-- Soft atmospheric clouds -->
+  <g filter="url(#cloudBlur)" opacity="0.92">
+    <!-- Upper-left cumulus cluster -->
+    <g fill="url(#cloudGrad)">
+      <ellipse cx="178" cy="108" rx="72" ry="23"/>
+      <ellipse cx="145" cy="92" rx="44" ry="22"/>
+      <ellipse cx="195" cy="88" rx="50" ry="26"/>
+      <ellipse cx="236" cy="104" rx="40" ry="18"/>
+    </g>
+    <!-- Upper-center wispy cloud bank -->
+    <g fill="url(#cloudGrad)" opacity="0.86">
+      <ellipse cx="470" cy="74" rx="88" ry="20"/>
+      <ellipse cx="430" cy="60" rx="48" ry="20"/>
+      <ellipse cx="500" cy="58" rx="55" ry="22"/>
+      <ellipse cx="556" cy="72" rx="45" ry="16"/>
+    </g>
+    <!-- Upper-right sunlit clouds -->
+    <g fill="url(#cloudGrad)" opacity="0.9">
+      <ellipse cx="970" cy="100" rx="95" ry="24"/>
+      <ellipse cx="930" cy="82" rx="52" ry="24"/>
+      <ellipse cx="1010" cy="84" rx="58" ry="25"/>
+      <ellipse cx="1075" cy="98" rx="48" ry="18"/>
+    </g>
+    <!-- Horizon cloud wisps -->
+    <g fill="#EBF4FC" opacity="0.72">
+      <ellipse cx="275" cy="222" rx="95" ry="14"/>
+      <ellipse cx="1125" cy="242" rx="90" ry="15"/>
+      <ellipse cx="62" cy="260" rx="78" ry="12"/>
+    </g>
+  </g>
+
+  <!-- Distant hazy hills on horizon -->
+  <path d="M0,368 Q165,332 345,358 T750,350 T1200,364 L1200,470 L0,470 Z" fill="#6F9F9C" opacity="0.45"/>
+
+  <!-- Back rolling green hill -->
+  <path d="M0,382 C210,335 420,330 660,366 C880,398 1060,364 1200,342 L1200,610 L0,610 Z" fill="url(#farHillGrad)"/>
+
+  <!-- Iconic sweeping Bliss hill (left-high sweeping gracefully down right) -->
+  <path d="M0,418 C165,355 375,326 600,356 C825,386 1020,418 1200,392 L1200,610 L0,610 Z" fill="url(#midHillGrad)"/>
+
+  <!-- Sunlit meadow highlight crest -->
+  <path d="M0,432 C175,372 390,348 615,382 C835,414 1030,446 1200,425 L1200,472 C1000,492 780,448 560,426 C350,404 150,420 0,466 Z"
+        fill="url(#sunGlow)" opacity="0.65"/>
+
+  <!-- Foreground rich meadow slope -->
+  <path d="M0,495 C230,462 490,468 765,505 C965,532 1105,522 1200,506 L1200,610 L0,610 Z" fill="url(#frontHillGrad)"/>
+
+  <!-- Subtle grass contour waves for painterly Bliss feel -->
+  <path d="M0,552 Q310,524 640,558 T1200,548 L1200,610 L0,610 Z" fill="#2A6A0C" opacity="0.32"/>
+  <path d="M0,582 Q240,564 520,586 T1200,578 L1200,610 L0,610 Z" fill="#1F5408" opacity="0.28"/>
+
+  <!-- ========================================================================= -->
+  <!-- 2. LEFT DESKTOP ICONS (CLASSIC WINDOWS XP FOLDERS & SHORTCUTS)            -->
+  <!-- ========================================================================= -->
+  <g font-family="Tahoma, 'Segoe UI', Verdana, sans-serif" font-size="11.5" text-anchor="middle">
+    <!-- ICON 1: Mis Repositorios (Main XP Folder) -->
+    <g transform="translate(50, 34)">
+      <use href="#xpFolderLarge"/>
+      <!-- Tiny GitHub-style branch glyph embossed on folder front -->
+      <g transform="translate(20, 23)" opacity="0.72" stroke="#8F5C0A" fill="none" stroke-width="1.5" stroke-linecap="round">
+        <circle cx="4" cy="3" r="2" fill="#FFF7C8"/>
+        <circle cx="4" cy="13" r="2" fill="#FFF7C8"/>
+        <circle cx="13" cy="6" r="2" fill="#FFF7C8"/>
+        <line x1="4" y1="5" x2="4" y2="11"/>
+        <path d="M4,10 C4,7.5 13,9 13,8"/>
+      </g>
+      <text x="27" y="61" fill="#FFFFFF" font-weight="400" filter="url(#iconTextShadow)">Mis Repositorios</text>
+    </g>
+
+    <!-- ICON 2: InventarioAR (Shortcut to Project) -->
+    <g transform="translate(50, 144)">
+      <use href="#xpFolderLarge"/>
+      <!-- Subtle AR 3D Cube emblem on folder -->
+      <g transform="translate(22, 22)" stroke="#7F5109" stroke-width="1.2" stroke-linejoin="round">
+        <polygon points="8,1 15,5 8,9 1,5" fill="#FFF9D6" opacity="0.88"/>
+        <polygon points="1,5 8,9 8,16 1,12" fill="#F2C24B" opacity="0.9"/>
+        <polygon points="15,5 8,9 8,16 15,12" fill="#D4951F" opacity="0.9"/>
+      </g>
+      <!-- Classic XP Shortcut Arrow Overlay -->
+      <use href="#xpShortcutBadge" x="3" y="29"/>
+      <text x="27" y="61" fill="#FFFFFF" filter="url(#iconTextShadow)">InventarioAR</text>
+    </g>
+
+    <!-- ICON 3: PracticaTPI (Shortcut to Project) -->
+    <g transform="translate(50, 254)">
+      <use href="#xpFolderLarge"/>
+      <!-- Subtle Code Brackets </> emblem on folder -->
+      <g transform="translate(18, 25)" fill="none" stroke="#855409" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.82">
+        <polyline points="5,2 1,6 5,10"/>
+        <line x1="10.5" y1="1" x2="8.5" y2="11"/>
+        <polyline points="14,2 18,6 14,10"/>
+      </g>
+      <!-- Classic XP Shortcut Arrow Overlay -->
+      <use href="#xpShortcutBadge" x="3" y="29"/>
+      <text x="27" y="61" fill="#FFFFFF" filter="url(#iconTextShadow)">PracticaTPI</text>
+    </g>
+
+    <!-- CLASSIC XP DETAIL: Papelera de reciclaje at bottom-left -->
+    <g transform="translate(54, 496)">
+      <ellipse cx="23" cy="43" rx="16" ry="3.2" fill="#0A2107" opacity="0.34"/>
+      <!-- Translucent XP Recycling Bin -->
+      <polygon points="8,10 38,10 34,41 12,41" fill="#D9ECFA" stroke="#4D78A3" stroke-width="1.2" opacity="0.92"/>
+      <ellipse cx="23" cy="10" rx="15" ry="4" fill="#EEF7FE" stroke="#4D78A3" stroke-width="1.2"/>
+      <ellipse cx="23" cy="10" rx="11.5" ry="2.4" fill="#A9CCE8"/>
+      <!-- Vertical bin ribs -->
+      <line x1="14" y1="14" x2="16" y2="39" stroke="#7FA9CE" stroke-width="1"/>
+      <line x1="23" y1="14" x2="23" y2="39" stroke="#7FA9CE" stroke-width="1"/>
+      <line x1="32" y1="14" x2="30" y2="39" stroke="#7FA9CE" stroke-width="1"/>
+      <!-- Green recycle triangle mark -->
+      <polygon points="23,20 28.5,29.5 17.5,29.5" fill="none" stroke="#2D9B38" stroke-width="2" stroke-linejoin="round"/>
+      <text x="23" y="58" fill="#FFFFFF" filter="url(#iconTextShadow)">Papelera de</text>
+      <text x="23" y="71" fill="#FFFFFF" filter="url(#iconTextShadow)">reciclaje</text>
+    </g>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- 3. CENTER-RIGHT OPEN WINDOWS XP WINDOW ("Sobre mí - Josué Iván Molina")  -->
+  <!-- ========================================================================= -->
+  <g filter="url(#windowShadow)">
+    <!-- Outer Window Frame (Luna Blue border) -->
+    <path d="M224,26 L1158,26 Q1166,26 1166,34 L1166,582 L216,582 L216,34 Q216,26 224,26 Z"
+          fill="#0846C4" stroke="#00257A" stroke-width="1.2"/>
+
+    <g clip-path="url(#mainWinClip)">
+      <!-- Title Bar Background -->
+      <rect x="216" y="26" width="950" height="32" fill="url(#titleBarGrad)"/>
+      <!-- Glossy top highlight strip -->
+      <rect x="216" y="27" width="950" height="3" fill="#8CC5FF" opacity="0.55"/>
+
+      <!-- Left Mini Window Icon (Classic User/Explorer Window Icon) -->
+      <g transform="translate(226, 33)">
+        <rect x="0" y="0" width="18" height="18" rx="2.5" fill="#EBF4FF" stroke="#0C3B9E" stroke-width="1"/>
+        <rect x="1" y="1" width="16" height="4.5" rx="1.5" fill="#1D67DF"/>
+        <circle cx="9" cy="9.5" r="2.6" fill="#2A6EDB"/>
+        <path d="M4.2,16.2 C4.6,13.2 13.4,13.2 13.8,16.2 Z" fill="#2A6EDB"/>
+      </g>
+
+      <!-- Window Title Text -->
+      <text x="251" y="47" font-family="'Trebuchet MS', Tahoma, sans-serif" font-size="13.5" font-weight="700"
+            fill="#FFFFFF" filter="url(#titleTextShadow)">Sobre mí - Josué Iván Molina Romero</text>
+
+      <!-- Window Caption Buttons: Minimize, Maximize, Close (Red X) -->
+      <!-- Minimize -->
+      <g transform="translate(1086, 31)">
+        <rect x="0" y="0" width="22" height="22" rx="3" fill="url(#capBtnBlue)" stroke="#FFFFFF" stroke-width="1.1"/>
+        <rect x="5" y="14.5" width="9" height="3" rx="0.5" fill="#FFFFFF"/>
+      </g>
+      <!-- Maximize -->
+      <g transform="translate(1111, 31)">
+        <rect x="0" y="0" width="22" height="22" rx="3" fill="url(#capBtnBlue)" stroke="#FFFFFF" stroke-width="1.1"/>
+        <rect x="5" y="5" width="12" height="12" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+        <rect x="5" y="5" width="12" height="3.2" fill="#FFFFFF"/>
+      </g>
+      <!-- Close (Red X) -->
+      <g transform="translate(1136, 31)">
+        <rect x="0" y="0" width="22" height="22" rx="3" fill="url(#capBtnRed)" stroke="#FFFFFF" stroke-width="1.1"/>
+        <path d="M6.5,6.5 L15.5,15.5 M15.5,6.5 L6.5,15.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+
+      <!-- Inner Client Area Base -->
+      <rect x="219" y="58" width="944" height="521" fill="#ECE9D8"/>
+
+      <!-- ==================== MENU BAR ==================== -->
+      <rect x="219" y="58" width="944" height="22" fill="#ECE9D8"/>
+      <line x1="219" y1="80" x2="1163" y2="80" stroke="#D2CEB8" stroke-width="1"/>
+      <g font-family="Tahoma, Verdana, sans-serif" font-size="11" fill="#111111">
+        <text x="230" y="73">Archivo</text>
+        <text x="278" y="73">Edición</text>
+        <text x="326" y="73">Ver</text>
+        <text x="358" y="73">Favoritos</text>
+        <text x="416" y="73">Herramientas</text>
+        <text x="496" y="73">Ayuda</text>
+      </g>
+      <!-- Classic Explorer Windows Flag Box on far right of Menu Bar -->
+      <rect x="1126" y="58" width="37" height="22" fill="#FFFFFF" stroke="#D2CEB8" stroke-width="0.8"/>
+      <g transform="translate(1137, 62) skewX(-8)">
+        <rect x="0" y="0" width="6" height="6" fill="#F25022"/>
+        <rect x="7.5" y="0" width="6" height="6" fill="#7FBA00"/>
+        <rect x="0" y="7.5" width="6" height="6" fill="#00A4EF"/>
+        <rect x="7.5" y="7.5" width="6" height="6" fill="#FFB900"/>
+      </g>
+
+      <!-- ==================== STANDARD TOOLBAR ==================== -->
+      <rect x="219" y="80" width="944" height="34" fill="url(#toolbarGrad)"/>
+      <line x1="219" y1="81" x2="1163" y2="81" stroke="#FFFFFF" stroke-width="0.8"/>
+      <line x1="219" y1="114" x2="1163" y2="114" stroke="#CCC7B2" stroke-width="1"/>
+
+      <!-- Back Button (Classic XP Green Circle) -->
+      <g transform="translate(228, 86)">
+        <circle cx="11" cy="11" r="10.5" fill="url(#xpGreenBtn)" stroke="#1E6B1A" stroke-width="0.9"/>
+        <path d="M15.5,11 L7,11 M10.8,7.2 L7,11 L10.8,14.8" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="27" y="15" font-family="Tahoma, sans-serif" font-size="11" fill="#111111">Atrás</text>
+        <polygon points="59,10 64,10 61.5,13.5" fill="#333333"/>
+      </g>
+
+      <!-- Forward Button (Disabled Gray) -->
+      <g transform="translate(302, 86)" opacity="0.55">
+        <circle cx="11" cy="11" r="10" fill="#CFCBB8" stroke="#9B9784" stroke-width="0.9"/>
+        <path d="M7,11 L15,11 M11.5,7.5 L15,11 L11.5,14.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Up Folder Button -->
+      <g transform="translate(334, 88)">
+        <use href="#xpFolderMini" transform="scale(0.88)"/>
+        <path d="M10.5,14 L10.5,7.5 M7.8,10 L10.5,7.3 L13.2,10" fill="none" stroke="#1E7B19" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Toolbar Separator -->
+      <line x1="364" y1="85" x2="364" y2="109" stroke="#C5C0AC" stroke-width="1"/>
+      <line x1="365" y1="85" x2="365" y2="109" stroke="#FFFFFF" stroke-width="1"/>
+
+      <!-- Búsqueda Button -->
+      <g transform="translate(375, 87)">
+        <circle cx="9" cy="9" r="5.5" fill="#D5EDFF" stroke="#245EC7" stroke-width="1.8"/>
+        <line x1="13.2" y1="13.2" x2="18" y2="18" stroke="#8C5619" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="24" y="14" font-family="Tahoma, sans-serif" font-size="11" fill="#111111">Búsqueda</text>
+      </g>
+
+      <!-- Carpetas Button (Active/Highlighted) -->
+      <g transform="translate(460, 84)">
+        <rect x="0" y="0" width="84" height="26" rx="3" fill="#E3DEC8" stroke="#B6B098" stroke-width="0.9"/>
+        <g transform="translate(6, 4.5) scale(0.88)"><use href="#xpFolderMini"/></g>
+        <text x="30" y="17" font-family="Tahoma, sans-serif" font-size="11" fill="#111111">Carpetas</text>
+      </g>
+
+      <!-- ==================== ADDRESS BAR ==================== -->
+      <rect x="219" y="114" width="944" height="26" fill="#ECE9D8"/>
+      <line x1="219" y1="140" x2="1163" y2="140" stroke="#ACA899" stroke-width="1"/>
+      <text x="228" y="131" font-family="Tahoma, sans-serif" font-size="11" fill="#555555">Dirección</text>
+      <!-- Address Input Field -->
+      <rect x="280" y="117" width="826" height="20" fill="#FFFFFF" stroke="#7F9DB9" stroke-width="1"/>
+      <g transform="translate(284, 120) scale(0.72)"><use href="#xpFolderMini"/></g>
+      <text x="304" y="131" font-family="Tahoma, sans-serif" font-size="11" fill="#111111">C:\GitHub\ToteMolina\Sobre_Mi</text>
+      <!-- Dropdown arrow inside address bar -->
+      <rect x="1089" y="118" width="16" height="18" fill="#D9E6FA" stroke="#7F9DB9" stroke-width="0.7"/>
+      <polygon points="1094,125 1100,125 1097,129" fill="#1E4B9E"/>
+      <!-- Green "Ir" Go Button -->
+      <g transform="translate(1112, 117)">
+        <rect x="0" y="0" width="44" height="20" rx="2.5" fill="url(#xpGreenBtn)" stroke="#1D6919" stroke-width="0.9"/>
+        <path d="M6,10 L14,10 M10.5,6.8 L14,10 L10.5,13.2" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="22" y="14" font-family="Tahoma, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Ir</text>
+      </g>
+
+      <!-- ===================================================================== -->
+      <!-- MAIN CONTENT SPLIT: LEFT XP TASK PANE + RIGHT PROFILE & EXPLORER      -->
+      <!-- ===================================================================== -->
+
+      <!-- LEFT BLUE XP TASK PANE (x=219..422, y=140..556) -->
+      <rect x="219" y="140" width="203" height="416" fill="url(#xpSidebarGrad)"/>
+      <line x1="422" y1="140" x2="422" y2="556" stroke="#5368B8" stroke-width="1"/>
+
+      <!-- Task Card 1: Perfil de Desarrollador -->
+      <g transform="translate(231, 152)">
+        <path d="M0,4 Q0,0 4,0 L175,0 Q179,0 179,4 L179,23 L0,23 Z" fill="url(#cardHeaderGrad)"/>
+        <text x="10" y="15.5" font-family="Tahoma, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Perfil de Desarrollador</text>
+        <!-- Collapse chevron circle -->
+        <circle cx="166" cy="11.5" r="7" fill="#3D82EC" stroke="#A7C9FA" stroke-width="0.8"/>
+        <polyline points="163,13 166,9.5 169,13" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Card Body -->
+        <rect x="0" y="23" width="179" height="122" fill="#D6DFF7" stroke="#FFFFFF" stroke-width="1"/>
+        <!-- Info items inside Card 1 -->
+        <g font-family="Tahoma, sans-serif" font-size="10.8" fill="#1C3F8C">
+          <text x="10" y="42" font-weight="700" fill="#0F2D6B">Josué Iván Molina</text>
+          <text x="10" y="56" font-weight="700" fill="#0F2D6B">Romero</text>
+          <text x="10" y="74" fill="#215DC6">@ToteMolina</text>
+          <line x1="10" y1="84" x2="168" y2="84" stroke="#B6C6EC" stroke-width="1"/>
+          <text x="10" y="101" font-weight="700" fill="#153B82">Desarrollador Java y Web</text>
+          <use href="#svFlag" x="10" y="112"/>
+          <text x="34" y="122" fill="#153B82">El Salvador</text>
+          <circle cx="15" cy="135" r="3.5" fill="#36A93B"/>
+          <text x="24" y="138.5" font-size="10" fill="#2C519C">Disponible en GitHub</text>
+        </g>
+      </g>
+
+      <!-- Task Card 2: Tecnologías Clave -->
+      <g transform="translate(231, 309)">
+        <path d="M0,4 Q0,0 4,0 L175,0 Q179,0 179,4 L179,23 L0,23 Z" fill="url(#cardHeaderLight)"/>
+        <text x="10" y="15.5" font-family="Tahoma, sans-serif" font-size="11" font-weight="700" fill="#1E4B9E">Tecnologías</text>
+        <circle cx="166" cy="11.5" r="7" fill="#FFFFFF" stroke="#A0B9E8" stroke-width="0.8"/>
+        <polyline points="163,13 166,9.5 169,13" fill="none" stroke="#215DC6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Card Body -->
+        <rect x="0" y="23" width="179" height="122" fill="#D6DFF7" stroke="#FFFFFF" stroke-width="1"/>
+        <g font-family="Tahoma, sans-serif" font-size="10.8" fill="#1C4699">
+          <!-- Bullet 1: Java -->
+          <rect x="11" y="34" width="10" height="10" rx="2" fill="#E66424"/>
+          <text x="16" y="42" font-size="8" font-weight="700" fill="#FFFFFF" text-anchor="middle">J</text>
+          <text x="27" y="43">Java &amp; POO / Backend</text>
+          <!-- Bullet 2: Web -->
+          <rect x="11" y="55" width="10" height="10" rx="2" fill="#2B7DE9"/>
+          <text x="16" y="63" font-size="7.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">W</text>
+          <text x="27" y="64">HTML5, CSS3 &amp; JavaScript</text>
+          <!-- Bullet 3: SQL -->
+          <rect x="11" y="76" width="10" height="10" rx="2" fill="#2D9B46"/>
+          <text x="16" y="84" font-size="8" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+          <text x="27" y="85">Bases de Datos &amp; APIs</text>
+          <!-- Bullet 4: AR / Proyectos -->
+          <rect x="11" y="97" width="10" height="10" rx="2" fill="#8B4CE2"/>
+          <text x="16" y="105" font-size="7.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+          <text x="27" y="106">Realidad Aumentada (AR)</text>
+          <!-- Bullet 5: Git -->
+          <rect x="11" y="118" width="10" height="10" rx="2" fill="#333333"/>
+          <text x="16" y="126" font-size="8" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+          <text x="27" y="127">Git &amp; GitHub</text>
+        </g>
+      </g>
+
+      <!-- Task Card 3: Detalles del Sistema -->
+      <g transform="translate(231, 466)">
+        <path d="M0,4 Q0,0 4,0 L175,0 Q179,0 179,4 L179,23 L0,23 Z" fill="url(#cardHeaderLight)"/>
+        <text x="10" y="15.5" font-family="Tahoma, sans-serif" font-size="11" font-weight="700" fill="#1E4B9E">Detalles</text>
+        <circle cx="166" cy="11.5" r="7" fill="#FFFFFF" stroke="#A0B9E8" stroke-width="0.8"/>
+        <polyline points="163,13 166,9.5 169,13" fill="none" stroke="#215DC6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="0" y="23" width="179" height="55" fill="#D6DFF7" stroke="#FFFFFF" stroke-width="1"/>
+        <g font-family="Tahoma, sans-serif" font-size="10.2" fill="#1C3F8C">
+          <text x="10" y="40" font-weight="700">ToteMolina</text>
+          <text x="10" y="54">Tema: Windows XP Luna Blue</text>
+          <text x="10" y="68">Carpeta: Mis Repositorios</text>
+        </g>
+      </g>
+
+      <!-- RIGHT MAIN WORKSPACE (x=422..1163, y=140..556) -->
+      <rect x="422" y="140" width="741" height="416" fill="#FFFFFF"/>
+
+      <!-- ==================== TOP SECTION: "SOBRE MÍ" BIO BANNER ==================== -->
+      <g transform="translate(438, 152)">
+        <rect x="0" y="0" width="709" height="124" rx="5" fill="url(#bioBannerGrad)" stroke="#B8CEEE" stroke-width="1.2"/>
+        <!-- Subtle top accent bar -->
+        <rect x="1" y="1" width="707" height="4" rx="2" fill="#3B82E6" opacity="0.85"/>
+
+        <!-- Classic Windows XP User Avatar Frame -->
+        <g transform="translate(18, 22)">
+          <rect x="0" y="0" width="78" height="78" rx="6" fill="#FFFFFF" stroke="#7FA4D9" stroke-width="1.5"/>
+          <rect x="4" y="4" width="70" height="70" rx="4" fill="url(#avatarBg)"/>
+          <!-- Glossy XP shine over avatar -->
+          <path d="M4,8 Q4,4 8,4 L70,4 Q74,4 74,8 L74,34 Q39,46 4,34 Z" fill="#FFFFFF" opacity="0.16"/>
+          <!-- Stylized Developer Monitor & Silhouette inside Avatar -->
+          <circle cx="39" cy="27" r="11" fill="#F2F7FF"/>
+          <path d="M20,60 C21,46 57,46 58,60 Z" fill="#F2F7FF"/>
+          <!-- Code badge on chest -->
+          <rect x="27" y="52" width="24" height="13" rx="2" fill="#0B3380" stroke="#9AC2FA" stroke-width="0.9"/>
+          <text x="39" y="61.5" font-family="'Courier New', monospace" font-size="9" font-weight="700" fill="#7CE868" text-anchor="middle">&lt;/&gt;</text>
+        </g>
+
+        <!-- Profile Header & Bio Text -->
+        <text x="114" y="34" font-family="'Trebuchet MS', Tahoma, sans-serif" font-size="18.5" font-weight="700" fill="#0A3B8F">
+          Josué Iván Molina Romero
+        </text>
+        <!-- Subtitle + El Salvador Flag -->
+        <text x="114" y="55" font-family="Tahoma, sans-serif" font-size="12.5" font-weight="700" fill="#215DC6">
+          Desarrollador Java y Web  •  El Salvador
+        </text>
+        <use href="#svFlag" x="366" y="44.5"/>
+
+        <!-- Bio Description -->
+        <text x="114" y="76" font-family="Tahoma, sans-serif" font-size="11.5" fill="#2D3A4F">
+          ¡Bienvenido a mi escritorio de GitHub! Desarrollo aplicaciones sólidas en Java y proyectos web modernos.
+        </text>
+        <text x="114" y="93" font-family="Tahoma, sans-serif" font-size="11.5" fill="#2D3A4F">
+          Enfocado en código limpio, arquitectura práctica y aprendizaje continuo desde El Salvador.
+        </text>
+
+        <!-- Classic XP Style Skill Pills -->
+        <g transform="translate(114, 101)" font-family="Tahoma, sans-serif" font-size="10" font-weight="700">
+          <rect x="0" y="0" width="54" height="17" rx="3" fill="#FFFFFF" stroke="#8EB1E2" stroke-width="0.9"/>
+          <text x="27" y="12" fill="#184B9E" text-anchor="middle">Java</text>
+
+          <rect x="62" y="0" width="94" height="17" rx="3" fill="#FFFFFF" stroke="#8EB1E2" stroke-width="0.9"/>
+          <text x="109" y="12" fill="#184B9E" text-anchor="middle">Desarrollo Web</text>
+
+          <rect x="164" y="0" width="84" height="17" rx="3" fill="#FFFFFF" stroke="#8EB1E2" stroke-width="0.9"/>
+          <text x="206" y="12" fill="#184B9E" text-anchor="middle">Git &amp; GitHub</text>
+
+          <rect x="256" y="0" width="90" height="17" rx="3" fill="#E3F5DF" stroke="#62B55A" stroke-width="0.9"/>
+          <text x="301" y="12" fill="#1E6B1A" text-anchor="middle">El Salvador</text>
+        </g>
+      </g>
+
+      <!-- ==================== NESTED WINDOWS EXPLORER SUBWINDOW ==================== -->
+      <g filter="url(#subWindowShadow)">
+        <!-- Subwindow Outer Luna Frame -->
+        <path d="M444,288 L1141,288 Q1147,288 1147,294 L1147,544 L438,544 L438,294 Q438,288 444,288 Z"
+              fill="#1453CE" stroke="#0B3696" stroke-width="1"/>
+
+        <g clip-path="url(#subWinClip)">
+          <!-- Subwindow Title Bar (24px) -->
+          <rect x="438" y="288" width="709" height="24" fill="url(#subTitleBarGrad)"/>
+          <rect x="438" y="289" width="709" height="2" fill="#9AC9FF" opacity="0.5"/>
+          <!-- Mini Folder Icon in Subwindow Title -->
+          <g transform="translate(445, 293) scale(0.75)"><use href="#xpFolderMini"/></g>
+          <text x="466" y="304" font-family="'Trebuchet MS', Tahoma, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">
+            Explorador de Windows — Mis Repositorios (C:\GitHub\ToteMolina)
+          </text>
+
+          <!-- Subwindow Mini Caption Buttons -->
+          <g transform="translate(1086, 292)">
+            <rect x="0" y="0" width="16" height="16" rx="2" fill="url(#capBtnBlue)" stroke="#FFFFFF" stroke-width="0.8"/>
+            <rect x="3.5" y="10.5" width="7" height="2" fill="#FFFFFF"/>
+          </g>
+          <g transform="translate(1105, 292)">
+            <rect x="0" y="0" width="16" height="16" rx="2" fill="url(#capBtnBlue)" stroke="#FFFFFF" stroke-width="0.8"/>
+            <rect x="3.5" y="3.5" width="9" height="9" fill="none" stroke="#FFFFFF" stroke-width="1.3"/>
+            <rect x="3.5" y="3.5" width="9" height="2.2" fill="#FFFFFF"/>
+          </g>
+          <g transform="translate(1124, 292)">
+            <rect x="0" y="0" width="16" height="16" rx="2" fill="url(#capBtnRed)" stroke="#FFFFFF" stroke-width="0.8"/>
+            <path d="M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+
+          <!-- Subwindow Body -->
+          <rect x="441" y="312" width="703" height="229" fill="#FFFFFF"/>
+
+          <!-- Explorer Details View Column Headers (y=312..333) -->
+          <rect x="441" y="312" width="703" height="21" fill="url(#colHeaderGrad)"/>
+          <line x1="441" y1="333" x2="1144" y2="333" stroke="#C8C3B0" stroke-width="1"/>
+          <g font-family="Tahoma, sans-serif" font-size="10.8" font-weight="700" fill="#3B3A35">
+            <text x="454" y="326">Nombre del Repositorio</text>
+            <line x1="636" y1="315" x2="636" y2="330" stroke="#C6C1AE" stroke-width="1"/>
+            <text x="646" y="326">Tecnología</text>
+            <line x1="754" y1="315" x2="754" y2="330" stroke="#C6C1AE" stroke-width="1"/>
+            <text x="764" y="326">Descripción</text>
+            <line x1="1056" y1="315" x2="1056" y2="330" stroke="#C6C1AE" stroke-width="1"/>
+            <text x="1066" y="326">Tipo</text>
+          </g>
+
+          <!-- ==================== REPOSITORY LIST ROWS ==================== -->
+          <!-- ROW 1: InventarioAR (Selected XP Highlight Row) -->
+          <g transform="translate(441, 336)">
+            <rect x="6" y="1" width="691" height="42" rx="3" fill="#E6F0FD" stroke="#99C1F1" stroke-width="1"/>
+            <use href="#xpFolderMini" x="15" y="12"/>
+            <text x="46" y="20" font-family="Tahoma, sans-serif" font-size="12" font-weight="700" fill="#0B3D91">InventarioAR</text>
+            <text x="46" y="34" font-family="Tahoma, sans-serif" font-size="9.8" fill="#4E6A94">ToteMolina/InventarioAR</text>
+            <!-- Tech Badge -->
+            <rect x="206" y="12" width="90" height="20" rx="3" fill="#FFF3E0" stroke="#E5A24C" stroke-width="0.9"/>
+            <text x="251" y="25.5" font-family="Tahoma, sans-serif" font-size="10.2" font-weight="700" fill="#A6530A" text-anchor="middle">Java / AR</text>
+            <!-- Description -->
+            <text x="323" y="25.5" font-family="Tahoma, sans-serif" font-size="11" fill="#1F2937">
+              Sistema de inventario con realidad aumentada
+            </text>
+            <!-- Status -->
+            <circle cx="627" cy="22" r="3.5" fill="#2E9E3C"/>
+            <text x="636" y="25.5" font-family="Tahoma, sans-serif" font-size="10.5" fill="#24478F">Público</text>
+          </g>
+
+          <!-- ROW 2: PracticaTPI -->
+          <g transform="translate(441, 381)">
+            <rect x="6" y="1" width="691" height="42" rx="3" fill="#FAFBFD" stroke="#EDF1F7" stroke-width="0.8"/>
+            <use href="#xpFolderMini" x="15" y="12"/>
+            <text x="46" y="20" font-family="Tahoma, sans-serif" font-size="12" font-weight="700" fill="#133D82">PracticaTPI</text>
+            <text x="46" y="34" font-family="Tahoma, sans-serif" font-size="9.8" fill="#6B7A90">ToteMolina/PracticaTPI</text>
+            <!-- Tech Badge -->
+            <rect x="206" y="12" width="90" height="20" rx="3" fill="#E8F2FF" stroke="#7AAEE8" stroke-width="0.9"/>
+            <text x="251" y="25.5" font-family="Tahoma, sans-serif" font-size="10.2" font-weight="700" fill="#1952A8" text-anchor="middle">Web / Java</text>
+            <!-- Description -->
+            <text x="323" y="25.5" font-family="Tahoma, sans-serif" font-size="11" fill="#2B3647">
+              Prácticas web para Técnicas de Programación
+            </text>
+            <!-- Status -->
+            <circle cx="627" cy="22" r="3.5" fill="#2E9E3C"/>
+            <text x="636" y="25.5" font-family="Tahoma, sans-serif" font-size="10.5" fill="#46556B">Público</text>
+          </g>
+
+          <!-- ROW 3: ToteMolina (Profile Repo) -->
+          <g transform="translate(441, 426)">
+            <rect x="6" y="1" width="691" height="42" rx="3" fill="#FFFFFF" stroke="#EDF1F7" stroke-width="0.8"/>
+            <use href="#xpFolderMini" x="15" y="12"/>
+            <text x="46" y="20" font-family="Tahoma, sans-serif" font-size="12" font-weight="700" fill="#133D82">ToteMolina</text>
+            <text x="46" y="34" font-family="Tahoma, sans-serif" font-size="9.8" fill="#6B7A90">ToteMolina/ToteMolina</text>
+            <!-- Tech Badge -->
+            <rect x="206" y="12" width="90" height="20" rx="3" fill="#EBF8E8" stroke="#74BF6B" stroke-width="0.9"/>
+            <text x="251" y="25.5" font-family="Tahoma, sans-serif" font-size="10.2" font-weight="700" fill="#1F6E1D" text-anchor="middle">SVG / XP UI</text>
+            <!-- Description -->
+            <text x="323" y="25.5" font-family="Tahoma, sans-serif" font-size="11" fill="#2B3647">
+              Perfil de GitHub temático Windows XP Luna Blue
+            </text>
+            <!-- Status -->
+            <circle cx="627" cy="22" r="3.5" fill="#2A75E6"/>
+            <text x="636" y="25.5" font-family="Tahoma, sans-serif" font-size="10.5" fill="#46556B">Perfil</text>
+          </g>
+
+          <!-- ROW 4: Mis Repositorios (All Repos Link Row) -->
+          <g transform="translate(441, 471)">
+            <rect x="6" y="1" width="691" height="42" rx="3" fill="#FAFBFD" stroke="#EDF1F7" stroke-width="0.8"/>
+            <use href="#xpFolderMini" x="15" y="12"/>
+            <text x="46" y="20" font-family="Tahoma, sans-serif" font-size="12" font-weight="700" fill="#133D82">Mis Repositorios</text>
+            <text x="46" y="34" font-family="Tahoma, sans-serif" font-size="9.8" fill="#6B7A90">github.com/ToteMolina</text>
+            <!-- Tech Badge -->
+            <rect x="206" y="12" width="90" height="20" rx="3" fill="#F2EFFB" stroke="#A690DE" stroke-width="0.9"/>
+            <text x="251" y="25.5" font-family="Tahoma, sans-serif" font-size="10.2" font-weight="700" fill="#5635A8" text-anchor="middle">GitHub</text>
+            <!-- Description -->
+            <text x="323" y="25.5" font-family="Tahoma, sans-serif" font-size="11" fill="#2B3647">
+              Explora todo mi portafolio y proyectos públicos
+            </text>
+            <!-- Status -->
+            <circle cx="627" cy="22" r="3.5" fill="#E39D1E"/>
+            <text x="636" y="25.5" font-family="Tahoma, sans-serif" font-size="10.5" fill="#46556B">Carpeta</text>
+          </g>
+
+          <!-- Subwindow Status Bar (y=519..541) -->
+          <rect x="441" y="519" width="703" height="22" fill="#ECE9D8"/>
+          <line x1="441" y1="519" x2="1144" y2="519" stroke="#D2CEB8" stroke-width="1"/>
+          <text x="452" y="534" font-family="Tahoma, sans-serif" font-size="10.5" fill="#333333">4 objetos (Repositorios destacados)</text>
+          <line x1="998" y1="522" x2="998" y2="539" stroke="#C7C2AC" stroke-width="1"/>
+          <!-- Mini computer icon -->
+          <rect x="1008" y="525" width="12" height="9" rx="1" fill="#6BA4EC" stroke="#2D5A9E" stroke-width="0.9"/>
+          <rect x="1011" y="534" width="6" height="2" fill="#6B7280"/>
+          <text x="1026" y="534" font-family="Tahoma, sans-serif" font-size="10.5" fill="#333333">Mi PC • GitHub</text>
+        </g>
+      </g>
+
+      <!-- ==================== MAIN WINDOW STATUS BAR ==================== -->
+      <rect x="219" y="556" width="944" height="23" fill="#ECE9D8"/>
+      <line x1="219" y1="556" x2="1163" y2="556" stroke="#CFCAB4" stroke-width="1"/>
+      <text x="230" y="571" font-family="Tahoma, sans-serif" font-size="10.8" fill="#333333">Listo  •  Josué Iván Molina Romero (Desarrollador Java y Web)</text>
+      <line x1="976" y1="559" x2="976" y2="576" stroke="#C5C0AA" stroke-width="1"/>
+      <use href="#svFlag" x="986" y="561"/>
+      <text x="1010" y="571" font-family="Tahoma, sans-serif" font-size="10.8" fill="#333333">El Salvador • Internet</text>
+      <!-- Classic XP Resize Grip Dots -->
+      <g fill="#9E9A87">
+        <circle cx="1156" cy="574" r="1.1"/>
+        <circle cx="1152" cy="574" r="1.1"/>
+        <circle cx="1156" cy="570" r="1.1"/>
+        <circle cx="1148" cy="574" r="1.1"/>
+        <circle cx="1152" cy="570" r="1.1"/>
+        <circle cx="1156" cy="566" r="1.1"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- 4. WINDOWS XP LUNA BLUE TASKBAR (y=610..650)                              -->
+  <!-- ========================================================================= -->
+  <g>
+    <!-- Main Blue Taskbar Strip -->
+    <rect x="0" y="610" width="1200" height="40" fill="url(#taskbarGrad)"/>
+    <line x1="0" y1="610.5" x2="1200" y2="610.5" stroke="#5EA6FF" stroke-width="1"/>
+
+    <!-- ==================== GREEN "INICIO" BUTTON ==================== -->
+    <g>
+      <path d="M0,610 L108,610 C122,610 128,621 128,630 C128,639 122,650 108,650 L0,650 Z"
+            fill="url(#startBtnGrad)" stroke="#175215" stroke-width="0.9"/>
+      <!-- Glossy upper highlight on Start button -->
+      <path d="M0,611.5 L106,611.5 C117,611.5 123,617.5 123,623 C100,626 30,626 0,624 Z"
+            fill="#C7F7AE" opacity="0.32"/>
+
+      <!-- Authentic 4-pane Waving Windows XP Flag -->
+      <g transform="translate(13, 619) skewX(-9)">
+        <path d="M0,1 Q4.5,-1 9,1 L9,9 Q4.5,7 0,9 Z" fill="#F25022" stroke="#9C2607" stroke-width="0.3"/>
+        <path d="M10.5,2 Q15,4 19.5,2 L19.5,10 Q15,12 10.5,10 Z" fill="#7FBA00" stroke="#456B00" stroke-width="0.3"/>
+        <path d="M0,10.5 Q4.5,8.5 9,10.5 L9,18.5 Q4.5,16.5 0,18.5 Z" fill="#00A4EF" stroke="#005D8F" stroke-width="0.3"/>
+        <path d="M10.5,11.5 Q15,13.5 19.5,11.5 L19.5,19.5 Q15,21.5 10.5,19.5 Z" fill="#FFB900" stroke="#9E6F00" stroke-width="0.3"/>
+      </g>
+
+      <!-- "Inicio" Label -->
+      <text x="44" y="636" font-family="'Trebuchet MS', Tahoma, sans-serif" font-size="18.5" font-weight="700"
+            font-style="italic" fill="#FFFFFF" filter="url(#startTextShadow)">Inicio</text>
+    </g>
+
+    <!-- ==================== QUICK LAUNCH AREA ==================== -->
+    <g transform="translate(138, 618)">
+      <!-- Quick Launch etched divider -->
+      <line x1="0" y1="2" x2="0" y2="22" stroke="#14378D" stroke-width="1"/>
+      <line x1="1.2" y1="2" x2="1.2" y2="22" stroke="#4F8DF5" stroke-width="1"/>
+      <!-- Mini Show Desktop Icon -->
+      <g transform="translate(10, 4)">
+        <rect x="0" y="2" width="16" height="13" rx="1" fill="#F3F7FC" stroke="#1E4B9E" stroke-width="1"/>
+        <rect x="1" y="3" width="14" height="3.5" fill="#2A75E6"/>
+        <line x1="11" y1="12" x2="17" y2="6" stroke="#E0A122" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- Mini Web / GitHub Globe Icon -->
+      <g transform="translate(35, 3)">
+        <circle cx="9" cy="9" r="8" fill="#2894E8" stroke="#FFFFFF" stroke-width="1"/>
+        <ellipse cx="9" cy="9" rx="3.8" ry="8" fill="none" stroke="#B6E1FF" stroke-width="0.9"/>
+        <line x1="1" y1="9" x2="17" y2="9" stroke="#B6E1FF" stroke-width="0.9"/>
+      </g>
+      <!-- Second etched divider -->
+      <line x1="62" y1="2" x2="62" y2="22" stroke="#14378D" stroke-width="1"/>
+      <line x1="63.2" y1="2" x2="63.2" y2="22" stroke="#4F8DF5" stroke-width="1"/>
+    </g>
+
+    <!-- ==================== OPEN TASKBAR WINDOW BUTTONS ==================== -->
+    <!-- Active Window Button: Sobre mí -->
+    <g transform="translate(210, 616)">
+      <rect x="0" y="0" width="246" height="28" rx="3" fill="url(#taskActiveGrad)" stroke="#0E2E80" stroke-width="1"/>
+      <line x1="2" y1="1.2" x2="244" y2="1.2" stroke="#12348F" stroke-width="1"/>
+      <!-- Mini profile window icon -->
+      <rect x="9" y="7" width="14" height="14" rx="2" fill="#EBF4FF" stroke="#0C3B9E" stroke-width="0.8"/>
+      <rect x="10" y="8" width="12" height="3.5" fill="#1D67DF"/>
+      <text x="30" y="18.5" font-family="Tahoma, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">
+        Sobre mí - Josué Iván Molina...
+      </text>
+    </g>
+
+    <!-- Inactive Window Button: Mis Repositorios -->
+    <g transform="translate(462, 616)">
+      <rect x="0" y="0" width="168" height="28" rx="3" fill="url(#taskIdleGrad)" stroke="#1744A6" stroke-width="1"/>
+      <line x1="2" y1="1.2" x2="166" y2="1.2" stroke="#7EB8FF" stroke-width="0.9" opacity="0.7"/>
+      <g transform="translate(9, 7.5) scale(0.72)"><use href="#xpFolderMini"/></g>
+      <text x="30" y="18.5" font-family="Tahoma, sans-serif" font-size="11.5" fill="#FFFFFF">
+        Mis Repositorios
+      </text>
+    </g>
+
+    <!-- ==================== SYSTEM TRAY & CLOCK (RIGHT) ==================== -->
+    <g>
+      <rect x="1044" y="610" width="156" height="40" fill="url(#trayGrad)"/>
+      <line x1="1044" y1="610" x2="1044" y2="650" stroke="#0A3B8F" stroke-width="1.2"/>
+      <line x1="1045.5" y1="610" x2="1045.5" y2="650" stroke="#53C1FA" stroke-width="1"/>
+      <line x1="1044" y1="610.5" x2="1200" y2="610.5" stroke="#58C4FA" stroke-width="1"/>
+
+      <!-- Expand chevron circle -->
+      <circle cx="1058" cy="630" r="8" fill="#1E97E8" stroke="#68CAFC" stroke-width="0.9"/>
+      <polyline points="1060,626.5 1056,630 1060,633.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Network Monitors Icon -->
+      <g transform="translate(1076, 622)">
+        <rect x="0" y="4" width="10" height="8" rx="1" fill="#8CE2FF" stroke="#0C458A" stroke-width="0.9"/>
+        <rect x="6" y="0" width="10" height="8" rx="1" fill="#B6F0FF" stroke="#0C458A" stroke-width="0.9"/>
+      </g>
+
+      <!-- Volume Speaker Icon -->
+      <g transform="translate(1100, 623)">
+        <polygon points="0,4.5 4,4.5 8.5,1 8.5,13 4,9.5 0,9.5" fill="#E8F4FD" stroke="#0C458A" stroke-width="0.8"/>
+        <path d="M11,4 C12.8,5.8 12.8,8.2 11,10" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+      </g>
+
+      <!-- Shield / Security Check Icon -->
+      <g transform="translate(1120, 622)">
+        <path d="M7,0 L14,2.8 L14,8 C14,11.8 10.6,14.5 7,16 C3.4,14.5 0,11.8 0,8 L0,2.8 Z" fill="#44C441" stroke="#FFFFFF" stroke-width="0.9"/>
+        <polyline points="4,8 6.2,10.2 10.4,5.8" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Clock Display -->
+      <text x="1167" y="634.5" font-family="Tahoma, sans-serif" font-size="12.5" font-weight="400"
+            fill="#FFFFFF" text-anchor="middle">20:45</text>
+    </g>
+  </g>
+</svg>
