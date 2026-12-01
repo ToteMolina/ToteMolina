@@ -420,32 +420,32 @@ def build_readme(top_repos: list[dict], latest_extra: dict, stats: dict) -> str:
 
     # ---- Cabecera a colores reales (MathJax nativo de GitHub, 0 imágenes) ----
     color_header = (
-        "$$\n"
+        "```math\n"
         "\\begin{array}{ll}\n"
-        "\\color{#F25022}{\\blacksquare}\\color{#7FBA00}{\\blacksquare} & "
-        "\\color{#3B9EFF}{\\textsf{\\textbf{WINDOWS\\ XP\\ LUNA\\ BLUE}}}\\ "
-        "\\color{#94A3B8}{\\cdot}\\ "
-        "\\color{#E2E8F0}{\\textsf{\\textbf{Josué\\ Iván\\ Molina\\ Romero}}} \\\\\n"
-        "\\color{#00A4EF}{\\blacksquare}\\color{#FFB900}{\\blacksquare} & "
-        "\\color{#4ADE80}{\\textsf{\\textbf{Desarrollador\\ Java\\ \\&\\ Web}}}\\ "
-        "\\color{#94A3B8}{\\cdot}\\ "
-        "\\color{#60A5FA}{\\textsf{\\textbf{El\\ Salvador}}}\\ "
-        "\\color{#94A3B8}{\\cdot}\\ "
-        f"\\color{{#FACC15}}{{\\textsf{{\\textbf{{@{USERNAME}}}}}}}\n"
+        "{\\color{#F25022}\\blacksquare}{\\color{#7FBA00}\\blacksquare} & "
+        "{\\color{#3B9EFF}\\textsf{\\textbf{WINDOWS XP LUNA BLUE}}}\\ "
+        "{\\color{#94A3B8}\\cdot}\\ "
+        "{\\color{#E2E8F0}\\textsf{\\textbf{Josué Iván Molina Romero}}} \\\\\n"
+        "{\\color{#00A4EF}\\blacksquare}{\\color{#FFB900}\\blacksquare} & "
+        "{\\color{#4ADE80}\\textsf{\\textbf{Desarrollador Java y Web}}}\\ "
+        "{\\color{#94A3B8}\\cdot}\\ "
+        "{\\color{#60A5FA}\\textsf{\\textbf{El Salvador}}}\\ "
+        "{\\color{#94A3B8}\\cdot}\\ "
+        f"{{\\color{{#FACC15}}\\textsf{{\\textbf{{@{USERNAME}}}}}}}\n"
         "\\end{array}\n"
-        "$$"
+        "```"
     )
 
     # ---- Paleta de tecnologías a color (MathJax nativo de GitHub) ----
     color_stack_bar = (
-        "$$\n"
-        "\\color{#FB923C}{\\texttt{[Java]}}\\ "
-        "\\color{#38BDF8}{\\texttt{[Web/HTML/CSS/JS]}}\\ "
-        "\\color{#818CF8}{\\texttt{[PHP]}}\\ "
-        "\\color{#C084FC}{\\texttt{[C\\#/Unity\\ VR]}}\\ "
-        "\\color{#4ADE80}{\\texttt{[AR\\ \\&\\ IoT]}}\\ "
-        "\\color{#FACC15}{\\texttt{[GitHub\\ Actions]}}\n"
-        "$$"
+        "```math\n"
+        "{\\color{#FB923C}\\texttt{[Java]}}\\ \\ "
+        "{\\color{#38BDF8}\\texttt{[Web / HTML / CSS / JS]}}\\ \\ "
+        "{\\color{#818CF8}\\texttt{[PHP]}}\\ \\ "
+        "{\\color{#C084FC}\\texttt{[C}\\sharp\\texttt{ / Unity VR]}}\\ \\ "
+        "{\\color{#4ADE80}\\texttt{[AR e IoT]}}\\ \\ "
+        "{\\color{#FACC15}\\texttt{[GitHub Actions]}}\n"
+        "```"
     )
 
     desktop_html = "<pre><code>\n" + "\n".join(desktop_lines) + "\n</code></pre>"

@@ -1,9 +1,9 @@
-$$
+```math
 \begin{array}{ll}
-\color{#F25022}{\blacksquare}\color{#7FBA00}{\blacksquare} & \color{#3B9EFF}{\textsf{\textbf{WINDOWS\ XP\ LUNA\ BLUE}}}\ \color{#94A3B8}{\cdot}\ \color{#E2E8F0}{\textsf{\textbf{Josué\ Iván\ Molina\ Romero}}} \\
-\color{#00A4EF}{\blacksquare}\color{#FFB900}{\blacksquare} & \color{#4ADE80}{\textsf{\textbf{Desarrollador\ Java\ \&\ Web}}}\ \color{#94A3B8}{\cdot}\ \color{#60A5FA}{\textsf{\textbf{El\ Salvador}}}\ \color{#94A3B8}{\cdot}\ \color{#FACC15}{\textsf{\textbf{@ToteMolina}}}
+{\color{#F25022}\blacksquare}{\color{#7FBA00}\blacksquare} & {\color{#3B9EFF}\textsf{\textbf{WINDOWS XP LUNA BLUE}}}\ {\color{#94A3B8}\cdot}\ {\color{#E2E8F0}\textsf{\textbf{Josué Iván Molina Romero}}} \\
+{\color{#00A4EF}\blacksquare}{\color{#FFB900}\blacksquare} & {\color{#4ADE80}\textsf{\textbf{Desarrollador Java y Web}}}\ {\color{#94A3B8}\cdot}\ {\color{#60A5FA}\textsf{\textbf{El Salvador}}}\ {\color{#94A3B8}\cdot}\ {\color{#FACC15}\textsf{\textbf{@ToteMolina}}}
 \end{array}
-$$
+```
 
 <pre><code>
 ╔══════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
@@ -42,13 +42,13 @@ $$
 ║  ,,,  ~ ~ \|/ ,, │ Listo  •  Haz clic en cualquier proyecto para abrirlo en GitHub  |  [SV] El Salvador    │ ║
 ║ ~ ~ ,,, ~ ~ ~ ~  └─────────────────────────────────────────────────────────────────────────────────────────┘ ║
 ╠═══════════════╦══════════╦═══════════════════════════════════════════╦═════════════════════╦═════════════════╣
-║ ( [#] <a href="https://github.com"><b>Inicio</b></a> )║ [D]  (@) ║ [XP] <a href="https://github.com/ToteMolina"><b>Sobre mí - Josué Iván Molina...</b></a>     ║ [D] <a href="https://github.com/ToteMolina?tab=repositories">Top Repositorios</a> ║ [NET][VOL] 22:23║
+║ ( [#] <a href="https://github.com"><b>Inicio</b></a> )║ [D]  (@) ║ [XP] <a href="https://github.com/ToteMolina"><b>Sobre mí - Josué Iván Molina...</b></a>     ║ [D] <a href="https://github.com/ToteMolina?tab=repositories">Top Repositorios</a> ║ [NET][VOL] 22:26║
 ╚═══════════════╩══════════╩═══════════════════════════════════════════╩═════════════════════╩═════════════════╝
 </code></pre>
 
-$$
-\color{#FB923C}{\texttt{[Java]}}\ \color{#38BDF8}{\texttt{[Web/HTML/CSS/JS]}}\ \color{#818CF8}{\texttt{[PHP]}}\ \color{#C084FC}{\texttt{[C\#/Unity\ VR]}}\ \color{#4ADE80}{\texttt{[AR\ \&\ IoT]}}\ \color{#FACC15}{\texttt{[GitHub\ Actions]}}
-$$
+```math
+{\color{#FB923C}\texttt{[Java]}}\ \ {\color{#38BDF8}\texttt{[Web / HTML / CSS / JS]}}\ \ {\color{#818CF8}\texttt{[PHP]}}\ \ {\color{#C084FC}\texttt{[C}\sharp\texttt{ / Unity VR]}}\ \ {\color{#4ADE80}\texttt{[AR e IoT]}}\ \ {\color{#FACC15}\texttt{[GitHub Actions]}}
+```
 
 <details>
   <summary><b>[ [#] Inicio ] — Abrir Menú Inicio de Windows XP (Clic aquí)</b></summary>
